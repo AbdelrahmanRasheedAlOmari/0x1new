@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<!-- NOTE: product copy + stack below are illustrative for a women's-fitness AI app.
+     Verify specifics (exact features, backend choices) before publishing. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HerShape — Case Study · 0x1.live</title>
+<meta name="description" content="HerShape — an AI women's fitness app that turns goals, equipment and progress into a personalized, adaptive training and meal plan. Designed and built by 0x1 with React Native + Expo. Live on Google Play." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0A0C;
+    --bg-2: #100F12;
+    --bg-3: #16151A;
+    --surface: rgba(236,231,221,0.035);
+    --surface-2: rgba(236,231,221,0.06);
+    --border: rgba(236,231,221,0.10);
+    --border-strong: rgba(236,231,221,0.20);
+    --line-3: rgba(236,231,221,0.28);
+    --text: #ECE7DD;
+    --text-dim: #9D9A93;
+    --text-faint: #65625C;
+    --accent: #D4FF3F;          /* 0x1 system green */
+    --accent-soft: rgba(212,255,63,0.12);
+    --lime-deep: #A6CC2E;
+    --her: #F4547B;             /* HerShape product accent — rose */
+    --her-2: #FF8FA8;
+    --her-soft: rgba(244,84,123,0.12);
+    --maxw: 1240px;
+    --pad: clamp(20px, 4.5vw, 56px);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    position: relative;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(236,231,221,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(236,231,221,0.045) 1px, transparent 1px);
+    background-size: 96px 96px;
+    mask-image: linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+    opacity: 0.5;
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+    opacity: 0.05; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.93  0 0 0 0 0.91  0 0 0 0 0.86  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  ::selection { background: var(--her); color: #000; }
+
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  svg { display: block; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  h1, h2, h3, h4 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600; letter-spacing: -0.02em; line-height: 1.08;
+    font-optical-sizing: auto;
+  }
+
+  .container { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--pad); position: relative; z-index: 2; }
+
+  .frame { position: relative; }
+  .frame::before, .frame::after {
+    content: ''; position: absolute; width: 9px; height: 9px; border: 1px solid var(--line-3); pointer-events: none;
+  }
+  .frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .frame::after  { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+
+  /* ===== Nav ===== */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(11,10,12,0.72); backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 66px; }
+  .logo { display: flex; align-items: center; gap: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 16px; }
+  .logo-mark {
+    width: 30px; height: 30px; border-radius: 3px; background: var(--accent); color: #000;
+    display: grid; place-items: center; font-weight: 700; font-size: 13px; letter-spacing: -0.04em;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.4) inset;
+  }
+  .logo .dot { color: var(--text-faint); }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px;
+    color: var(--text-dim); font-family: 'JetBrains Mono', monospace; transition: color .2s;
+  }
+  .back-link:hover { color: var(--accent); }
+  .back-link svg { transition: transform .2s; }
+  .back-link:hover svg { transform: translateX(-3px); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px; padding: 11px 18px; border-radius: 7px;
+    font-size: 14px; font-weight: 600; white-space: nowrap;
+    transition: transform .2s var(--ease), background .2s, border-color .2s, box-shadow .2s;
+  }
+  .btn svg { transition: transform .25s var(--ease); }
+  .btn:hover svg { transform: translateX(3px); }
+  .btn-primary { background: var(--accent); color: #050505; box-shadow: 0 0 0 1px var(--lime-deep) inset; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--accent) inset, 0 14px 30px -14px rgba(212,255,63,0.7); }
+  .btn-her { background: var(--her); color: #1a0008; box-shadow: 0 0 0 1px rgba(0,0,0,0.25) inset; }
+  .btn-her:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -14px rgba(244,84,123,0.8); }
+  .btn-ghost { color: var(--text); border: 1px solid var(--border-strong); }
+  .btn-ghost:hover { border-color: var(--line-3); background: var(--bg-3); }
+  .btn-lg { padding: 15px 24px; font-size: 15px; }
+
+  /* ===== Hero ===== */
+  .hero { padding: 150px 0 80px; position: relative; overflow: hidden; }
+  .hero-wrap { display: grid; grid-template-columns: 1.25fr 0.9fr; gap: 56px; align-items: center; position: relative; z-index: 2; }
+  .breadcrumb {
+    display: inline-flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text-faint); margin-bottom: 30px;
+  }
+  .breadcrumb .live {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px;
+    background: var(--her-soft); border: 1px solid rgba(244,84,123,0.28); border-radius: 999px;
+    color: var(--her); font-weight: 500; letter-spacing: 0.08em;
+  }
+  .breadcrumb .live::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--her);
+    box-shadow: 0 0 6px var(--her); animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,84,123,0.4); } 50% { box-shadow: 0 0 0 5px rgba(244,84,123,0.04); } }
+
+  .hero h1 { font-size: clamp(44px, 6.6vw, 92px); letter-spacing: -0.035em; margin-bottom: 24px; line-height: 0.98; }
+  .hero h1 em { font-style: italic; font-weight: 500; color: var(--her); }
+  .hero .lead { font-size: clamp(16px, 1.6vw, 20px); color: var(--text-dim); max-width: 540px; margin-bottom: 36px; line-height: 1.55; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .store-note { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); margin-top: 20px; letter-spacing: 0.03em; }
+  .store-note b { color: var(--her); font-weight: 500; }
+
+  .hero-phone-stage { display: flex; justify-content: center; position: relative; }
+  .hero-phone-stage::before {
+    content: ''; position: absolute; width: 380px; height: 380px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(244,84,123,0.16), transparent 62%); filter: blur(30px); z-index: 0;
+  }
+
+  /* ===== Phone component ===== */
+  .phone {
+    position: relative; z-index: 2; width: 268px; aspect-ratio: 9 / 19.2; background: #050505;
+    border-radius: 38px; padding: 7px; box-shadow: 0 40px 90px -40px #000, 0 0 0 1px var(--line-2), inset 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  .phone::before {
+    content: ''; position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    width: 96px; height: 22px; background: #050505; border-radius: 0 0 14px 14px; z-index: 5;
+  }
+  .phone-screen {
+    height: 100%; border-radius: 31px; overflow: hidden;
+    background: linear-gradient(180deg, #18121A, #0E0C10);
+    display: flex; flex-direction: column; position: relative;
+  }
+  .status-bar {
+    display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim);
+  }
+  .status-bar .dots { display: flex; gap: 3px; }
+  .status-bar .dots i { width: 3px; height: 3px; border-radius: 50%; background: var(--text-dim); }
+  .screen-pad { padding: 6px 18px 18px; flex: 1; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+
+  .app-greet { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--her-2); letter-spacing: 0.14em; text-transform: uppercase; }
+  .app-h { font-family: 'Fraunces', serif; font-weight: 600; font-size: 23px; letter-spacing: -0.02em; line-height: 1.05; }
+
+  .ring-row { display: flex; align-items: center; gap: 16px; }
+  .ring { width: 72px; height: 72px; flex-shrink: 0; }
+  .ring-meta .n { font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; color: var(--text); line-height: 1; }
+  .ring-meta .l { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+  .card-w {
+    background: rgba(236,231,221,0.04); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+    position: relative; overflow: hidden;
+  }
+  .card-w.coral { background: linear-gradient(135deg, rgba(244,84,123,0.22), rgba(244,84,123,0.06)); border-color: rgba(244,84,123,0.3); }
+  .card-w .tag { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--her-2); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .card-w .ttl { font-family: 'Fraunces', serif; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+  .card-w .meta { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
+  .card-w .go { position: absolute; right: 12px; bottom: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--her); display: grid; place-items: center; color: #1a0008; }
+
+  .mini-list { display: flex; flex-direction: column; gap: 8px; }
+  .mini-row { display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 12px; background: rgba(236,231,221,0.03); border: 1px solid var(--border); font-size: 12.5px; }
+  .mini-row .dot { width: 8px; height: 8px; border-radius: 3px; background: var(--her); flex-shrink: 0; }
+  .mini-row .dot.muted { background: var(--text-faint); }
+  .mini-row .r { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-faint); }
+  .mini-row b { font-weight: 600; }
+
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pchip { padding: 7px 12px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); color: var(--text-dim); }
+  .pchip.on { background: var(--her); color: #1a0008; border-color: var(--her); font-weight: 600; }
+
+  .tabbar { margin-top: auto; display: flex; justify-content: space-around; padding: 13px 0 16px; border-top: 1px solid var(--border); }
+  .tabbar i { width: 20px; height: 20px; border-radius: 6px; background: var(--text-faint); opacity: 0.4; }
+  .tabbar i.on { background: var(--her); opacity: 1; }
+
+  .app-btn { background: var(--her); color: #1a0008; text-align: center; padding: 13px; border-radius: 13px; font-weight: 700; font-size: 14px; }
+
+  /* big timer screen */
+  .timer-big { font-family: 'Fraunces', serif; font-weight: 600; font-size: 52px; letter-spacing: -0.03em; text-align: center; color: var(--text); }
+  .timer-sub { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--her-2); letter-spacing: 0.12em; }
+  .set-dots { display: flex; justify-content: center; gap: 7px; }
+  .set-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--her); }
+  .set-dots i.done { background: var(--her); }
+
+  /* ===== Capability strip ===== */
+  .cap {
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg-2);
+    position: relative; z-index: 2;
+  }
+  .cap-inner { display: flex; flex-wrap: wrap; gap: 10px 14px; padding: 22px 0; }
+  .cap-chip {
+    display: inline-flex; align-items: center; gap: 9px; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text-dim); letter-spacing: 0.02em;
+  }
+  .cap-chip::before { content: ''; width: 6px; height: 6px; border-radius: 2px; background: var(--her); }
+
+  /* ===== Sections ===== */
+  section { position: relative; z-index: 2; }
+  .section { padding: 116px 0; }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--accent); margin-bottom: 18px; text-transform: uppercase; letter-spacing: 0.14em;
+  }
+  .section-label::before { content: ''; width: 20px; height: 1px; background: var(--accent); }
+  .section h2 { font-size: clamp(32px, 4.2vw, 56px); margin-bottom: 20px; font-weight: 500; }
+  .section h2 em, .section h2 .it { font-style: italic; font-weight: 500; color: var(--text-dim); }
+  .section-no { position: absolute; top: -8px; right: var(--pad); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-faint); letter-spacing: 0.1em; }
+
+  .twocol { display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px; }
+  .twocol .left { position: sticky; top: 100px; align-self: start; }
+  .twocol h2 { font-size: clamp(28px, 3vw, 40px); }
+  .twocol .left p { color: var(--text-dim); font-size: 16px; margin-top: 16px; max-width: 360px; }
+  .twocol .right p { color: var(--text); font-size: 17px; line-height: 1.7; margin-bottom: 24px; }
+  .twocol .right p:first-of-type::first-letter {
+    font-family: 'Fraunces', serif; font-size: 58px; float: left; line-height: 0.82; padding: 8px 14px 0 0; color: var(--her); font-weight: 600;
+  }
+  .pull {
+    border-left: 2px solid var(--her); padding: 6px 0 6px 24px; margin: 32px 0;
+    font-family: 'Fraunces', serif; font-size: 23px; font-weight: 500; font-style: italic; line-height: 1.4; color: var(--text); letter-spacing: -0.01em;
+  }
+
+  /* ===== Phone walkthrough ===== */
+  .walk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 56px; justify-items: center; }
+  .walk-item { display: flex; flex-direction: column; align-items: center; }
+  .walk-cap {
+    margin-top: 22px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-faint);
+    display: flex; gap: 9px; max-width: 270px; line-height: 1.5;
+  }
+  .walk-cap .step { color: var(--her); flex-shrink: 0; }
+
+  /* ===== AI pipeline ===== */
+  .arch { background: var(--bg-2); border: 1px solid var(--border); border-radius: 18px; padding: clamp(28px, 4vw, 48px); margin-top: 48px; position: relative; overflow: hidden; }
+  .arch::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(244,84,123,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(244,84,123,0.05) 1px, transparent 1px);
+    background-size: 32px 32px; pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, #000, transparent 78%); -webkit-mask-image: radial-gradient(ellipse at center, #000, transparent 78%);
+  }
+  .arch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; position: relative; z-index: 2; }
+  .arch-layer-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+  .arch-node {
+    background: var(--bg-3); border: 1px solid var(--border); border-radius: 10px; padding: 14px 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text); margin-bottom: 10px; transition: all .2s;
+  }
+  .arch-node.accent { background: var(--her-soft); border-color: rgba(244,84,123,0.3); color: var(--her-2); }
+  .arch-node:hover { border-color: var(--border-strong); }
+  .arch-sub { font-size: 10px; color: var(--text-faint); margin-top: 4px; }
+  .arch-flow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 26px; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); position: relative; z-index: 2; }
+  .arch-flow .arrow { color: var(--her); }
+
+  /* ===== Stack ===== */
+  .stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 48px; }
+  .stack-group { background: var(--bg-2); border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
+  .stack-group h4 { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); margin-bottom: 16px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; }
+  .stack-item { display: flex; align-items: baseline; gap: 14px; padding: 11px 0; border-top: 1px solid var(--border); font-size: 14px; }
+  .stack-item:first-of-type { border-top: none; }
+  .stack-item .name { font-weight: 600; min-width: 142px; }
+  .stack-item .why { color: var(--text-faint); font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+
+  /* ===== Outcomes ===== */
+  .outcomes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 48px; }
+  .outcome { background: var(--bg-2); padding: 34px; }
+  .outcome .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--her-soft); border: 1px solid rgba(244,84,123,0.3); display: grid; place-items: center; color: var(--her); margin-bottom: 20px; }
+  .outcome h4 { font-size: 19px; margin-bottom: 8px; font-weight: 600; }
+  .outcome p { color: var(--text-dim); font-size: 14px; line-height: 1.6; }
+
+  /* ===== Final CTA ===== */
+  .final-cta { padding: 116px 0; text-align: center; }
+  .final-cta-inner {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 24px;
+    padding: clamp(48px, 8vw, 96px) 32px; position: relative; overflow: hidden;
+  }
+  .final-cta-inner::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(236,231,221,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(236,231,221,0.05) 1px, transparent 1px);
+    background-size: 50px 50px; mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, #000, transparent 75%); pointer-events: none;
+  }
+  .final-cta h2 { font-size: clamp(34px, 5vw, 64px); margin-bottom: 20px; font-weight: 500; position: relative; }
+  .final-cta h2 em { font-style: italic; color: var(--accent); }
+  .final-cta p { font-size: 17px; color: var(--text-dim); margin: 0 auto 36px; max-width: 540px; position: relative; }
+  .final-cta .btn { position: relative; }
+
+  /* ===== Footer ===== */
+  footer { border-top: 1px solid var(--border); padding: 48px 0; position: relative; z-index: 2; }
+  .foot-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-faint); }
+  .foot-inner a { color: var(--text-dim); transition: color .2s; }
+  .foot-inner a:hover { color: var(--accent); }
+
+  /* ===== Reveal ===== */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition-duration: .01ms !important; } .reveal { opacity: 1; transform: none; } }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 980px) {
+    .hero-wrap { grid-template-columns: 1fr; gap: 48px; }
+    .hero-phone-stage { order: -1; }
+    .twocol { grid-template-columns: 1fr; gap: 40px; } .twocol .left { position: static; }
+    .arch-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+    .walk { grid-template-columns: 1fr; gap: 48px; }
+    .stack { grid-template-columns: 1fr; }
+    .outcomes { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    :root { --pad: 20px; }
+    .hero { padding: 116px 0 60px; }
+    .section { padding: 78px 0; }
+    .arch-grid { grid-template-columns: 1fr; }
+    .section-no { display: none; }
+    .nav .back-link span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="../index.html" class="logo">
+      <span class="logo-mark">0x</span>
+      <span>0x1<span class="dot">.</span>live</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html#work" class="back-link">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11 7H3m0 0l3.5-3.5M3 7l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>All work</span>
+      </a>
+      <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-primary">
+        Book a call
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-wrap">
+      <div class="hero-left">
+        <div class="breadcrumb">
+          <span>CASE STUDY · 002</span>
+          <span style="color: var(--text-faint);">/</span>
+          <span class="live">LIVE ON GOOGLE PLAY</span>
+        </div>
+        <h1>An AI coach,<br/><em>in her pocket.</em></h1>
+        <p class="lead">HerShape turns a woman's goals, experience and equipment into a personalized training and meal plan — then adapts it week over week as she logs progress. Designed, built and shipped cross-platform with React Native + Expo.</p>
+        <div class="hero-cta">
+          <a href="https://play.google.com/store/apps/details?id=com.hershape.app" target="_blank" rel="noopener" class="btn btn-her btn-lg">
+            View on Google Play
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#walkthrough" class="btn btn-ghost btn-lg">See the build</a>
+        </div>
+        <div class="store-note">ANDROID · <b>live in production</b> &nbsp;·&nbsp; iOS · coming soon</div>
+      </div>
+
+      <div class="hero-phone-stage">
+        <!-- PHONE 1 · TODAY -->
+        <div class="phone" aria-hidden="true">
+          <div class="phone-screen">
+            <div class="status-bar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+            <div class="screen-pad">
+              <div>
+                <div class="app-greet">Good morning, Maya</div>
+                <div class="app-h">Today · Lower body</div>
+              </div>
+              <div class="ring-row">
+                <svg class="ring" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(236,231,221,0.1)" stroke-width="3.4"/>
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="#F4547B" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="30" transform="rotate(-90 18 18)"/>
+                </svg>
+                <div class="ring-meta"><div class="n">4 / 5</div><div class="l">workouts this week</div></div>
+              </div>
+              <div class="card-w coral">
+                <div class="tag">AI plan · week 3</div>
+                <div class="ttl">Glute & hamstring focus</div>
+                <div class="meta">6 exercises · ~38 min · home</div>
+                <div class="go"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              </div>
+              <div class="mini-list">
+                <div class="mini-row"><span class="dot"></span><b>Hip thrust</b><span class="r">4×10</span></div>
+                <div class="mini-row"><span class="dot"></span><b>Bulgarian split</b><span class="r">3×12</span></div>
+                <div class="mini-row"><span class="dot muted"></span><b>RDL</b><span class="r">3×10</span></div>
+              </div>
+              <div class="tabbar"><i class="on"></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ CAPABILITY STRIP ============ -->
+<div class="cap">
+  <div class="container cap-inner">
+    <span class="cap-chip">AI-personalized plans</span>
+    <span class="cap-chip">Adaptive coaching</span>
+    <span class="cap-chip">Guided workouts</span>
+    <span class="cap-chip">AI meal plans</span>
+    <span class="cap-chip">Progress tracking</span>
+    <span class="cap-chip">React Native + Expo</span>
+    <span class="cap-chip">Live on Google Play</span>
+  </div>
+</div>
+
+<!-- ============ THE BRIEF ============ -->
+<section class="section">
+  <span class="section-no">§ 01 / THE BRIEF</span>
+  <div class="container">
+    <div class="twocol">
+      <div class="left reveal">
+        <div class="section-label">The brief</div>
+        <h2>One plan for everyone <span class="it">fits no one.</span></h2>
+        <p>Women's fitness is full of static PDFs and apps built for someone else's body. The bet: a coach that actually adapts.</p>
+      </div>
+      <div class="right reveal">
+        <p>Most fitness apps hand every user the same twelve-week template and call it personalization. It works for the few people the template was written for, and quietly loses everyone else — the beginner with no equipment, the lifter coming back after a break, the person whose week just fell apart.</p>
+        <p>HerShape's thesis was simpler and harder: treat the plan as a living thing. Ask a handful of real questions — goal, experience, equipment, days available — generate a plan that fits, and then keep changing it based on what actually gets logged. A coach, not a calendar.</p>
+        <div class="pull">"The plan should adapt to her — not the other way around."</div>
+        <p>Our job was the full mobile build: the onboarding that earns the right to personalize, the AI that turns answers into a credible program, the daily workout experience, the meal plans, and the progress loop that feeds back into next week. Then design it so it feels warm and premium — and ship it to the store.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUCT WALKTHROUGH ============ -->
+<section class="section" id="walkthrough" style="padding-top:0;">
+  <span class="section-no">§ 02 / PRODUCT</span>
+  <div class="container">
+    <div class="section-label reveal">Product walkthrough</div>
+    <h2 class="reveal">From a few answers <span class="it">to a plan she'll keep.</span></h2>
+
+    <div class="walk">
+      <!-- STEP 1 · INTAKE -->
+      <div class="walk-item reveal">
+        <div class="phone" aria-hidden="true">
+          <div class="phone-screen">
+            <div class="status-bar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+            <div class="screen-pad">
+              <div><div class="app-greet">Step 2 of 4</div><div class="app-h">About you</div></div>
+              <div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);letter-spacing:0.1em;margin-bottom:9px;">PRIMARY GOAL</div>
+                <div class="chip-wrap">
+                  <span class="pchip on">Tone & sculpt</span>
+                  <span class="pchip">Build strength</span>
+                  <span class="pchip">Lose fat</span>
+                  <span class="pchip">Stay active</span>
+                </div>
+              </div>
+              <div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);letter-spacing:0.1em;margin:4px 0 9px;">EQUIPMENT</div>
+                <div class="chip-wrap">
+                  <span class="pchip on">Home</span>
+                  <span class="pchip">Dumbbells</span>
+                  <span class="pchip">Full gym</span>
+                  <span class="pchip">Bands</span>
+                </div>
+              </div>
+              <div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);letter-spacing:0.1em;margin:4px 0 9px;">DAYS / WEEK</div>
+                <div class="chip-wrap">
+                  <span class="pchip">3</span><span class="pchip on">4</span><span class="pchip">5</span><span class="pchip">6</span>
+                </div>
+              </div>
+              <div class="app-btn" style="margin-top:auto;">Build my plan</div>
+            </div>
+          </div>
+        </div>
+        <div class="walk-cap"><span class="step">01 ↳</span><span>A short, human intake — goal, level, equipment, schedule. Enough to personalize, never a chore.</span></div>
+      </div>
+
+      <!-- STEP 2 · AI PLAN -->
+      <div class="walk-item reveal">
+        <div class="phone" aria-hidden="true">
+          <div class="phone-screen">
+            <div class="status-bar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+            <div class="screen-pad">
+              <div><div class="app-greet">Generated for you</div><div class="app-h">Your week 1</div></div>
+              <div class="mini-list">
+                <div class="mini-row"><span class="dot"></span><b>Mon</b> · Lower body<span class="r">38m</span></div>
+                <div class="mini-row"><span class="dot"></span><b>Tue</b> · Upper push<span class="r">32m</span></div>
+                <div class="mini-row"><span class="dot muted"></span><b>Wed</b> · Mobility<span class="r">15m</span></div>
+                <div class="mini-row"><span class="dot"></span><b>Thu</b> · Glutes<span class="r">40m</span></div>
+                <div class="mini-row"><span class="dot"></span><b>Sat</b> · Full body<span class="r">45m</span></div>
+              </div>
+              <div class="card-w coral">
+                <div class="tag">Why this plan</div>
+                <div class="meta" style="color:var(--text);font-size:12.5px;line-height:1.5;">4 days, home + dumbbells, glute-focused — progressive overload tuned to a returning beginner.</div>
+              </div>
+              <div class="app-btn" style="margin-top:auto;">Start week 1</div>
+            </div>
+          </div>
+        </div>
+        <div class="walk-cap"><span class="step">02 ↳</span><span>The AI turns those answers into a credible, structured program — and explains its reasoning in plain language.</span></div>
+      </div>
+
+      <!-- STEP 3 · WORKOUT -->
+      <div class="walk-item reveal">
+        <div class="phone" aria-hidden="true">
+          <div class="phone-screen">
+            <div class="status-bar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+            <div class="screen-pad">
+              <div><div class="app-greet">Exercise 2 of 6</div><div class="app-h">Hip thrust</div></div>
+              <div class="card-w" style="display:flex;align-items:center;justify-content:center;min-height:118px;background:linear-gradient(135deg,rgba(244,84,123,0.16),rgba(255,143,168,0.04));">
+                <svg width="54" height="54" viewBox="0 0 24 24" fill="none"><path d="M12 3v8m0 0l-3-3m3 3l3-3M5 14c0 4 3 7 7 7s7-3 7-7" stroke="#F4547B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="timer-big">00:45</div>
+              <div class="timer-sub">REST · NEXT SET IN</div>
+              <div class="set-dots"><i class="done"></i><i class="done"></i><i></i><i></i></div>
+              <div class="mini-row" style="justify-content:center;"><b>Set 2</b><span class="r" style="margin-left:8px;">10 reps · 12.5 kg</span></div>
+              <div class="app-btn" style="margin-top:auto;">Log set →</div>
+            </div>
+          </div>
+        </div>
+        <div class="walk-cap"><span class="step">03 ↳</span><span>Guided sessions with form cues, rest timers and one-tap logging — every set feeds the next week's plan.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI PIPELINE ============ -->
+<section class="section" style="padding-top:0;">
+  <span class="section-no">§ 03 / THE AI</span>
+  <div class="container">
+    <div class="twocol">
+      <div class="left reveal">
+        <div class="section-label">How the coaching works</div>
+        <h2>Intake in. <span class="it">A plan that learns out.</span></h2>
+        <p>The AI isn't a chatbot bolted onto a workout list. It's a closed loop — and the user's logged effort is the input that closes it.</p>
+      </div>
+      <div class="right reveal">
+        <p>The intake answers become a structured profile. From there a language model drafts a week of training and meals against a library of exercises and constraints — sets, reps, progression, swaps for the equipment she actually has. Every plan passes a guardrail check before it's ever shown: sane volume, sensible progression, nothing that ignores a stated limitation.</p>
+        <p>Then the loop. What she logs — completed, skipped, too easy, too hard — flows back in, and next week's plan shifts to match. The longer she uses it, the more it feels like it was written for her, because increasingly it is.</p>
+      </div>
+    </div>
+
+    <div class="arch reveal">
+      <div class="arch-grid">
+        <div>
+          <div class="arch-layer-label">01 · Intake</div>
+          <div class="arch-node accent">Onboarding<div class="arch-sub">goal · level · gear · days</div></div>
+          <div class="arch-node">Profile model<div class="arch-sub">structured constraints</div></div>
+        </div>
+        <div>
+          <div class="arch-layer-label">02 · Synthesis</div>
+          <div class="arch-node accent">Plan generator<div class="arch-sub">LLM · structured output</div></div>
+          <div class="arch-node">Exercise + meal library<div class="arch-sub">grounded selection</div></div>
+        </div>
+        <div>
+          <div class="arch-layer-label">03 · Guardrails</div>
+          <div class="arch-node">Volume + safety check<div class="arch-sub">progression sanity</div></div>
+          <div class="arch-node accent">Equipment fit<div class="arch-sub">swap to what she has</div></div>
+        </div>
+        <div>
+          <div class="arch-layer-label">04 · Adapt loop</div>
+          <div class="arch-node">Workout logs<div class="arch-sub">done · skipped · effort</div></div>
+          <div class="arch-node accent">Weekly re-plan<div class="arch-sub">tunes next week</div></div>
+        </div>
+      </div>
+      <div class="arch-flow">
+        <span>answers</span><span class="arrow">→</span>
+        <span>profile</span><span class="arrow">→</span>
+        <span>AI plan</span><span class="arrow">→</span>
+        <span>guardrails</span><span class="arrow">→</span>
+        <span>logged effort</span><span class="arrow">↺</span>
+        <span>re-plan</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STACK ============ -->
+<section class="section" style="padding-top:0;">
+  <span class="section-no">§ 04 / STACK</span>
+  <div class="container">
+    <div class="twocol">
+      <div class="left reveal">
+        <div class="section-label">Stack</div>
+        <h2>One codebase. <span class="it">Both phones.</span></h2>
+        <p>React Native + Expo so a small team ships Android and iOS from a single codebase — without giving up native feel.</p>
+      </div>
+      <div class="right reveal">
+        <p>The rule on stack: nothing exotic. Expo for the build and release pipeline, a managed backend so there's no server to babysit, and a single AI provider behind a thin interface so the model can be swapped without touching product code. Everything chosen so the team can move fast now and a future hire can read it in a week.</p>
+      </div>
+    </div>
+
+    <div class="stack reveal">
+      <div class="stack-group">
+        <h4>// Mobile</h4>
+        <div class="stack-item"><span class="name">React Native</span><span class="why">native UI · one codebase</span></div>
+        <div class="stack-item"><span class="name">Expo + EAS</span><span class="why">build · OTA · store submit</span></div>
+        <div class="stack-item"><span class="name">TypeScript</span><span class="why">strict · end-to-end</span></div>
+        <div class="stack-item"><span class="name">Expo Router</span><span class="why">file-based navigation</span></div>
+        <div class="stack-item"><span class="name">Reanimated</span><span class="why">60fps motion + gestures</span></div>
+      </div>
+      <div class="stack-group">
+        <h4>// Backend &amp; Data</h4>
+        <div class="stack-item"><span class="name">Supabase</span><span class="why">Postgres · auth · storage</span></div>
+        <div class="stack-item"><span class="name">Edge functions</span><span class="why">plan generation jobs</span></div>
+        <div class="stack-item"><span class="name">Row-level security</span><span class="why">per-user data isolation</span></div>
+        <div class="stack-item"><span class="name">Push notifications</span><span class="why">streaks + nudges</span></div>
+      </div>
+      <div class="stack-group">
+        <h4>// AI</h4>
+        <div class="stack-item"><span class="name">LLM coach</span><span class="why">plan + meal synthesis</span></div>
+        <div class="stack-item"><span class="name">Structured output</span><span class="why">typed, validated plans</span></div>
+        <div class="stack-item"><span class="name">Guardrail pass</span><span class="why">safe progression checks</span></div>
+        <div class="stack-item"><span class="name">Eval set</span><span class="why">plan-quality regression</span></div>
+      </div>
+      <div class="stack-group">
+        <h4>// Ops</h4>
+        <div class="stack-item"><span class="name">Google Play</span><span class="why">production · live</span></div>
+        <div class="stack-item"><span class="name">Subscriptions</span><span class="why">in-app billing</span></div>
+        <div class="stack-item"><span class="name">Sentry</span><span class="why">crash + error tracking</span></div>
+        <div class="stack-item"><span class="name">Analytics</span><span class="why">activation + retention</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT WE SHIPPED ============ -->
+<section class="section" style="padding-top:0;">
+  <span class="section-no">§ 05 / OUTCOME</span>
+  <div class="container">
+    <div class="section-label reveal">What we shipped</div>
+    <h2 class="reveal">Brief to <span class="it">App Store-ready.</span></h2>
+
+    <div class="outcomes reveal">
+      <div class="outcome">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>Live on Google Play</h4>
+        <p>HerShape is in production on Android — real users, real plans, generating and adapting workouts and meals every day.</p>
+      </div>
+      <div class="outcome">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="6" y="2.5" width="8" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M9 15h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <h4>One codebase, two platforms</h4>
+        <p>Built cross-platform with React Native + Expo. Android shipped first; the iOS build runs from the same codebase and is coming soon.</p>
+      </div>
+      <div class="outcome">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3a7 7 0 107 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>AI that actually adapts</h4>
+        <p>Not a static template. Personalized plans regenerate from logged effort, so the program gets more tailored the longer it's used.</p>
+      </div>
+      <div class="outcome">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5l2.2 4.5 5 .7-3.6 3.5.85 4.95L10 14.8l-4.45 2.3.85-4.95L2.8 8.7l5-.7L10 2.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+        <h4>Design that feels premium</h4>
+        <p>A warm, considered interface — onboarding, daily coaching and meal plans crafted to feel like a product women want to open, not a tracker.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="final-cta">
+  <div class="container">
+    <div class="final-cta-inner frame reveal">
+      <h2>You have an idea.<br/>We have <em>four weeks.</em></h2>
+      <p>Mobile app, AI product, or full-stack build — if it looks anything like HerShape, let's talk before you hire a team.</p>
+      <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+        Book a call
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="foot-inner">
+      <div>© 2026 0x1.live · case study 002</div>
+      <div style="display:flex; gap: 20px; flex-wrap: wrap;">
+        <a href="../index.html#work">All work</a>
+        <a href="../index.html#services">Services</a>
+        <a href="https://play.google.com/store/apps/details?id=com.hershape.app" target="_blank" rel="noopener">Google Play ↗</a>
+        <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener">Book a call</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

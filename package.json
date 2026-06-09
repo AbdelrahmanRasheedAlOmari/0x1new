@@ -1,0 +1,12 @@
+{
+  "name": "0x1-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Marketing site and case studies for 0x1 — senior product studio for founders.",
+  "homepage": "https://0x1.live",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  },
+  "license": "MIT"
+}

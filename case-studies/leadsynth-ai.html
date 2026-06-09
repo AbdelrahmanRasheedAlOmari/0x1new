@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LeadSynth AI — Case Study · 0x1.live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0A0C;
+    --bg-2: #100F12;
+    --bg-3: #16151A;
+    --surface: rgba(236,231,221,0.035);
+    --surface-2: rgba(236,231,221,0.06);
+    --border: rgba(236,231,221,0.10);
+    --border-strong: rgba(236,231,221,0.20);
+    --line-3: rgba(236,231,221,0.28);
+    --text: #ECE7DD;
+    --text-dim: #9D9A93;
+    --text-faint: #65625C;
+    --accent: #D4FF3F;
+    --accent-soft: rgba(212,255,63,0.12);
+    --cyan: #A6CC2E;
+    --lime-deep: #A6CC2E;
+    --flare: #FF5A36;
+    --maxw: 1240px;
+    --pad: clamp(20px, 4.5vw, 56px);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    position: relative;
+  }
+  /* blueprint field */
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(236,231,221,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(236,231,221,0.045) 1px, transparent 1px);
+    background-size: 96px 96px;
+    mask-image: linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+    opacity: 0.5;
+  }
+  /* warm grain */
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+    opacity: 0.05; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.93  0 0 0 0 0.91  0 0 0 0 0.86  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  ::selection { background: var(--accent); color: #000; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  h1, h2, h3, h4 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    font-optical-sizing: auto;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .serif { font-family: 'Fraunces', Georgia, serif; }
+
+  .container {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 var(--pad);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ===== Nav ===== */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 16px 0;
+    background: rgba(10,10,15,0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .logo-mark {
+    width: 30px; height: 30px;
+    border-radius: 3px;
+    background: var(--accent);
+    display: grid; place-items: center;
+    color: #000;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: -0.04em;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.4) inset;
+  }
+  .logo .dot { color: var(--text-faint); }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .back-link:hover { color: var(--accent); }
+  .back-link svg { transition: transform 0.2s; }
+  .back-link:hover svg { transform: translateX(-2px); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    box-shadow: 0 0 0 1px rgba(212,255,63,0.5), 0 8px 24px -8px rgba(212,255,63,0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px rgba(212,255,63,0.6), 0 12px 32px -8px rgba(212,255,63,0.6);
+  }
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn-lg { padding: 14px 24px; font-size: 15px; border-radius: 11px; }
+
+  /* ===== Hero ===== */
+  .hero {
+    padding: 140px 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .hero-bg::before {
+    content: '';
+    position: absolute;
+    width: 620px; height: 620px;
+    background: radial-gradient(circle, rgba(212,255,63,0.10), transparent 62%);
+    top: -28%; right: -8%;
+    filter: blur(90px);
+    border-radius: 50%;
+  }
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    width: 460px; height: 460px;
+    background: radial-gradient(circle, rgba(212,255,63,0.05), transparent 62%);
+    bottom: -30%; left: -10%;
+    filter: blur(90px);
+    border-radius: 50%;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 80%);
+  }
+
+  .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-bottom: 32px;
+  }
+  .breadcrumb .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    background: rgba(255,90,54,0.08);
+    border: 1px solid rgba(255,90,54,0.28);
+    border-radius: 999px;
+    color: var(--flare);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+  .breadcrumb .live::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--flare);
+    box-shadow: 0 0 6px var(--flare);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(212,255,63,0.3); }
+    50%      { box-shadow: 0 0 0 5px rgba(212,255,63,0.05); }
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 8vw, 104px);
+    letter-spacing: -0.04em;
+    margin-bottom: 24px;
+    font-weight: 600;
+    max-width: 14ch;
+  }
+  .hero h1 .italic {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-family: 'Fraunces', sans-serif;
+    font-weight: 500;
+  }
+  .hero .lead {
+    font-size: clamp(17px, 1.7vw, 22px);
+    color: var(--text-dim);
+    max-width: 640px;
+    margin-bottom: 56px;
+    line-height: 1.55;
+  }
+
+  .hero-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    max-width: 920px;
+  }
+  .hero-meta-grid .cell {
+    background: var(--bg-2);
+    padding: 20px 24px;
+  }
+  .cell-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .cell-val {
+    font-family: 'Fraunces', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* ===== Headline stats ===== */
+  .stats-bar {
+    padding: 80px 0;
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(212,255,63,0.02), transparent);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+  .stat {
+    background: var(--bg);
+    padding: 8px 0;
+    text-align: left;
+  }
+  .stat-num {
+    font-family: 'Fraunces', sans-serif;
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-faint);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== Section base ===== */
+  section { position: relative; z-index: 2; }
+  .section { padding: 120px 0; }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .section-label::before {
+    content: '';
+    width: 18px; height: 1px;
+    background: var(--accent);
+  }
+  .section h2 {
+    font-size: clamp(32px, 4.2vw, 56px);
+    margin-bottom: 24px;
+    letter-spacing: -0.03em;
+  }
+  .section h2 .italic {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+
+  /* ===== Two-col layouts ===== */
+  .twocol {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 80px;
+  }
+  .twocol .left { position: sticky; top: 100px; align-self: start; }
+  .twocol h2 { font-size: clamp(28px, 3vw, 40px); }
+  .twocol .left p {
+    color: var(--text-dim);
+    font-size: 16px;
+    margin-top: 16px;
+    max-width: 360px;
+  }
+  .twocol .right p {
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  .twocol .right p:first-of-type::first-letter {
+    font-family: 'Fraunces', sans-serif;
+    font-size: 56px;
+    float: left;
+    line-height: 0.9;
+    padding: 6px 14px 0 0;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .pull {
+    border-left: 2px solid var(--accent);
+    padding: 4px 0 4px 24px;
+    margin: 32px 0;
+    font-family: 'Fraunces', sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  /* ===== Process steps ===== */
+  .process {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 56px;
+  }
+  .step {
+    background: var(--bg-2);
+    padding: 36px 32px;
+    position: relative;
+  }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+  .step h3 {
+    font-size: 22px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .step p {
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .step-list {
+    list-style: none;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+  .step-list li {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-faint);
+    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-list li::before {
+    content: '';
+    width: 4px; height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ===== Architecture diagram ===== */
+  .arch {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 48px;
+    margin-top: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .arch::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
+  }
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .arch-layer {
+    text-align: center;
+  }
+  .arch-layer-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .arch-node {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 10px;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .arch-node.accent {
+    background: rgba(212,255,63,0.06);
+    border-color: rgba(212,255,63,0.25);
+    color: var(--accent);
+  }
+  .arch-node:hover {
+    border-color: var(--border-strong);
+    background: var(--bg);
+  }
+  .arch-sub {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 4px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .arch-flow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 24px;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .arch-flow .arrow { color: var(--accent); }
+
+  /* ===== Screens / product walkthrough ===== */
+  .screens {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 48px;
+  }
+  .screen {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+  }
+  .screen.full { grid-column: 1 / -1; }
+  .screen-bar {
+    height: 32px;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 6px;
+  }
+  .screen-bar .d {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+  }
+  .screen-bar .url {
+    margin-left: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .screen-body { padding: 24px; }
+  .screen-caption {
+    padding: 0 4px;
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-faint);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .screen-caption::before {
+    content: '↳';
+    color: var(--accent);
+  }
+
+  /* Specific screen layouts */
+  .icp-input {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .icp-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .chip.accent {
+    background: var(--accent-soft);
+    border-color: rgba(212,255,63,0.3);
+    color: var(--accent);
+  }
+  .icp-input .prompt {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .cursor::after {
+    content: '▍';
+    color: var(--accent);
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Lead list */
+  .lead-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto auto auto;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .lead-row:last-child { border-bottom: none; }
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5a5a70, #2a2a3a);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+  }
+  .lead-name { font-weight: 500; }
+  .lead-sub { font-size: 11px; color: var(--text-faint); font-family: 'JetBrains Mono', monospace; }
+  .lead-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(212,255,63,0.2);
+  }
+  .lead-score.warm { background: rgba(255,200,0,0.08); color: #ffd166; border-color: rgba(255,200,0,0.2); }
+
+  /* Outreach screen */
+  .msg {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .msg .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+  .msg .var {
+    background: rgba(212,255,63,0.1);
+    border: 1px solid rgba(212,255,63,0.25);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  /* Big chart screen */
+  .big-chart {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    height: 280px;
+    position: relative;
+  }
+  .big-chart svg { width: 100%; height: 100%; display: block; }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .chart-title {
+    font-family: 'Fraunces', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .chart-trend {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .stat-strip {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-strip .pill {
+    flex: 1;
+    padding: 12px 14px;
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .stat-strip .pill.accent {
+    background: rgba(212,255,63,0.05);
+    border-color: rgba(212,255,63,0.2);
+  }
+  .stat-strip .pill .n {
+    font-family: 'Fraunces', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .stat-strip .pill.accent .n { color: var(--accent); }
+  .stat-strip .pill .l {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 4px;
+  }
+
+  /* ===== Tech stack ===== */
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+    margin-top: 48px;
+  }
+  .stack-group {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+  }
+  .stack-group h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .stack-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stack-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .stack-item:first-child { border-top: none; }
+  .stack-item .name { font-weight: 500; min-width: 130px; }
+  .stack-item .why { color: var(--text-faint); font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+
+  /* ===== Timeline ===== */
+  .timeline {
+    margin-top: 48px;
+    border-left: 1px solid var(--border);
+    padding-left: 24px;
+    position: relative;
+  }
+  .tl-item {
+    padding: 0 0 32px;
+    position: relative;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -29px;
+    top: 6px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--accent);
+  }
+  .tl-item.done::before {
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(212,255,63,0.5);
+  }
+  .tl-week {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .tl-title {
+    font-family: 'Fraunces', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .tl-desc { color: var(--text-dim); font-size: 14px; max-width: 540px; }
+
+  /* ===== Testimonial ===== */
+  .testimonial {
+    background: linear-gradient(180deg, #0F0F18, #0A0A12);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: clamp(40px, 6vw, 72px);
+    position: relative;
+    overflow: hidden;
+    margin-top: 48px;
+  }
+  .testimonial::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(212,255,63,0.12), transparent 65%);
+    top: -50%; left: -10%;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  .quote-mark {
+    font-family: 'Fraunces', sans-serif;
+    font-size: 96px;
+    line-height: 0.6;
+    color: var(--accent);
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+  .testimonial blockquote {
+    font-family: 'Fraunces', sans-serif;
+    font-size: clamp(22px, 2.6vw, 32px);
+    line-height: 1.4;
+    color: var(--text);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    max-width: 780px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .testimonial .author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+  }
+  .author-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5a5a70, #2a2a3a);
+    display: grid;
+    place-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .author-info .name { font-weight: 500; font-size: 15px; }
+  .author-info .role { font-size: 13px; color: var(--text-faint); font-family: 'JetBrains Mono', monospace; }
+
+  /* ===== Outcomes ===== */
+  .outcomes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 48px;
+  }
+  .outcome {
+    background: var(--bg-2);
+    padding: 32px;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .outcome-num {
+    font-family: 'Fraunces', sans-serif;
+    font-size: 48px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    min-width: 120px;
+  }
+  .outcome h4 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .outcome p { color: var(--text-dim); font-size: 14px; line-height: 1.6; }
+
+  /* ===== Final CTA ===== */
+  .final-cta { padding: 120px 0; text-align: center; }
+  .final-cta-inner {
+    background:
+      radial-gradient(circle 600px at 50% 100%, rgba(212,255,63,0.18), transparent 60%),
+      linear-gradient(180deg, #0E0E18, #0A0A12);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: clamp(48px, 8vw, 88px) 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .final-cta-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(212,255,63,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212,255,63,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+    pointer-events: none;
+  }
+  .final-cta h2 {
+    font-size: clamp(36px, 5vw, 64px);
+    margin-bottom: 20px;
+    position: relative;
+    letter-spacing: -0.03em;
+  }
+  .final-cta h2 .italic { font-style: italic; color: var(--accent); font-weight: 500; }
+  .final-cta p {
+    font-size: 17px; color: var(--text-dim); margin-bottom: 36px;
+    position: relative; max-width: 540px; margin-left: auto; margin-right: auto;
+  }
+  .final-cta .btn { position: relative; }
+
+  /* ===== Footer ===== */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 0;
+    position: relative;
+    z-index: 2;
+  }
+  .foot-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-faint);
+  }
+  .foot-inner a { color: var(--text-dim); transition: color 0.2s; }
+  .foot-inner a:hover { color: var(--accent); }
+
+  /* ===== Reveal ===== */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s cubic-bezier(0.2,0.8,0.2,1), transform 0.7s cubic-bezier(0.2,0.8,0.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 980px) {
+    .twocol { grid-template-columns: 1fr; gap: 40px; }
+    .twocol .left { position: static; }
+    .process { grid-template-columns: 1fr; }
+    .arch-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+    .screens { grid-template-columns: 1fr; }
+    .stack { grid-template-columns: 1fr; }
+    .hero-meta-grid { grid-template-columns: 1fr 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 1px; }
+    .outcomes { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    :root { --pad: 20px; }
+    .nav { padding: 12px 0; }
+    .hero { padding: 110px 0 60px; }
+    .hero h1 { font-size: clamp(40px, 11vw, 64px); }
+    .section { padding: 80px 0; }
+    .arch-grid { grid-template-columns: 1fr; }
+    .lead-row { grid-template-columns: 28px 1fr auto; gap: 10px; font-size: 12px; }
+    .lead-row .lead-mid { display: none; }
+    .outcome { flex-direction: column; gap: 12px; }
+    .outcome-num { font-size: 40px; min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="../index.html" class="logo">
+      <span class="logo-mark">0x</span>
+      <span>0x1<span class="dot">.</span>live</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html" class="back-link">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11 7H3m0 0l3.5-3.5M3 7l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        All work
+      </a>
+      <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-primary">
+        Book a call
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <span>CASE STUDY · 001</span>
+      <span style="color: var(--text-faint);">/</span>
+      <span class="live">LIVE IN PRODUCTION</span>
+    </div>
+
+    <h1>LeadSynth AI<br/><span class="italic">— from ICP to inbox.</span></h1>
+
+    <p class="lead">An AI sourcing engine that turns a single sentence describing your ideal customer into hundreds of verified, enriched leads with personalized outreach drafts. Built from zero to live in 38 days.</p>
+
+    <div class="hero-meta-grid">
+      <div class="cell">
+        <div class="cell-label">Client</div>
+        <div class="cell-val">Stealth Founder · seed</div>
+      </div>
+      <div class="cell">
+        <div class="cell-label">Engagement</div>
+        <div class="cell-val">AI Product Build</div>
+      </div>
+      <div class="cell">
+        <div class="cell-label">Timeline</div>
+        <div class="cell-val">38 days · Jan – Feb 2026</div>
+      </div>
+      <div class="cell">
+        <div class="cell-label">Surface</div>
+        <div class="cell-val"><a href="https://leadsynthai.app" target="_blank" style="color: var(--accent);">leadsynthai.app ↗</a></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HEADLINE STATS ============ -->
+<section class="stats-bar">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat"><span class="stat-num">152K+</span><div class="stat-label">LEADS GENERATED</div></div>
+      <div class="stat"><span class="stat-num">38d</span><div class="stat-label">BUILD TO LAUNCH</div></div>
+      <div class="stat"><span class="stat-num">4.2×</span><div class="stat-label">REPLY-RATE LIFT</div></div>
+      <div class="stat"><span class="stat-num">94%</span><div class="stat-label">EMAIL DELIVERABILITY</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHALLENGE ============ -->
+<section class="section">
+  <div class="container">
+    <div class="twocol">
+      <div class="left reveal">
+        <div class="section-label">The brief</div>
+        <h2>Outbound is broken.<br/><span class="italic">Rebuild the loop.</span></h2>
+        <p>The founder had run growth at two B2B SaaS companies. He'd watched SDR teams cost $40k/mo to send mediocre cold email. He had a thesis. He needed a product.</p>
+      </div>
+      <div class="right reveal">
+        <p>The space was crowded — Apollo, Clay, Instantly, Smartlead. Each owned a piece of the workflow: data, enrichment, sending, sequencing. The bet was that none of them had collapsed the loop end-to-end <em>and</em> let an LLM do the qualitative work a junior SDR would normally do — reading the company, finding the angle, writing the first line.</p>
+
+        <p>The founder came to us with a half-built Retool, a list of 11 power-user interviews, and an aggressive launch date. He had 38 days before a demo to the warm investor list. The product had to feel inevitable, not like a v0.1.</p>
+
+        <div class="pull">
+          "We need to walk into that demo with a product that already feels like a Series A. Not a deck. The product."
+        </div>
+
+        <p>The deliverables, in his words: a working ICP-to-outreach pipeline with verified emails, AI-drafted first touches, a sender pool that didn't burn domains, and a dashboard that looked like the kind of product an investor's portfolio company would already be using.</p>
+
+        <p>We took the call on a Tuesday. Kickoff was Thursday.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="section-label reveal">The build</div>
+    <h2 class="reveal">Three phases. <span class="italic">Five and a half weeks.</span></h2>
+
+    <div class="process reveal">
+      <div class="step">
+        <div class="step-num">PHASE 01 · WEEK 1</div>
+        <h3>Define &amp; de-risk</h3>
+        <p>Map the workflow end-to-end. Find the load-bearing technical risks and hit them first — before anything is pretty.</p>
+        <ul class="step-list">
+          <li>User journey map (3 personas)</li>
+          <li>Data-source procurement spike</li>
+          <li>Email-deliverability test rig</li>
+          <li>LLM eval set — 200 ICPs</li>
+          <li>Scope-locked spec + Figma flows</li>
+        </ul>
+      </div>
+      <div class="step">
+        <div class="step-num">PHASE 02 · WEEKS 2–4</div>
+        <h3>Build the spine</h3>
+        <p>Ship the core pipeline in 14 days. Real users on a private beta by day 21. Iterate on what they actually hit.</p>
+        <ul class="step-list">
+          <li>ICP parser → search graph</li>
+          <li>Multi-source data union + dedupe</li>
+          <li>Email verification cascade</li>
+          <li>Outreach drafter (RAG over web)</li>
+          <li>Private beta — 12 founders</li>
+        </ul>
+      </div>
+      <div class="step">
+        <div class="step-num">PHASE 03 · WEEKS 5–6</div>
+        <h3>Polish &amp; launch</h3>
+        <p>UX pass on every flow, billing, abuse rails, observability. Demo day at 38 days from kickoff.</p>
+        <ul class="step-list">
+          <li>Sender pool warm-up automation</li>
+          <li>Billing + plan limits (Stripe)</li>
+          <li>Eval-driven prompt tuning</li>
+          <li>Dashboards + reporting</li>
+          <li>Public launch · 152K leads in 30d</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="twocol">
+      <div class="left reveal">
+        <div class="section-label">Architecture</div>
+        <h2>One pipeline. <span class="italic">Five layers.</span></h2>
+        <p>Every layer is independently swappable — we knew the founder would want to add data sources and model providers post-launch.</p>
+      </div>
+      <div class="right reveal">
+        <p>The core insight: the product is a directed pipeline. An ICP string goes in one end. A queue of verified, drafted outreach lands in the other. The middle is a series of pure-function stages we can rerun, retry, or short-circuit independently — which makes the system easy to evaluate, easy to debug, and cheap to operate.</p>
+        <p>We picked the boring-stack everywhere we could. Postgres as the source of truth. Pgvector for embeddings — no separate vector DB to operate at this scale. Inngest for durable workflows so a long-running search can survive a deploy.</p>
+      </div>
+    </div>
+
+    <div class="arch reveal">
+      <div class="arch-grid">
+        <div class="arch-layer">
+          <div class="arch-layer-label">01 · INPUT</div>
+          <div class="arch-node accent">ICP Parser
+            <div class="arch-sub">GPT-4o → structured</div>
+          </div>
+          <div class="arch-node">Search Graph
+            <div class="arch-sub">firmographic + intent</div>
+          </div>
+          <div class="arch-node">Query Planner
+            <div class="arch-sub">fan-out + budget</div>
+          </div>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-layer-label">02 · SOURCE</div>
+          <div class="arch-node">Apollo · Clearbit
+            <div class="arch-sub">firmographic data</div>
+          </div>
+          <div class="arch-node">LinkedIn Sales Nav
+            <div class="arch-sub">people graph</div>
+          </div>
+          <div class="arch-node">Built With · Crunchbase
+            <div class="arch-sub">tech + funding</div>
+          </div>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-layer-label">03 · VERIFY</div>
+          <div class="arch-node">MX + SMTP probe
+            <div class="arch-sub">2-stage cascade</div>
+          </div>
+          <div class="arch-node">Bounce cache
+            <div class="arch-sub">Redis · 30d TTL</div>
+          </div>
+          <div class="arch-node accent">Deliverability score
+            <div class="arch-sub">composite signal</div>
+          </div>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-layer-label">04 · ENRICH + DRAFT</div>
+          <div class="arch-node">Web crawler
+            <div class="arch-sub">context per account</div>
+          </div>
+          <div class="arch-node accent">RAG draft
+            <div class="arch-sub">Claude · per-lead</div>
+          </div>
+          <div class="arch-node">Eval gate
+            <div class="arch-sub">5-axis scoring</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-flow">
+        <span>ICP string</span>
+        <span class="arrow">→</span>
+        <span>Postgres · Inngest</span>
+        <span class="arrow">→</span>
+        <span>verified queue</span>
+        <span class="arrow">→</span>
+        <span>SMTP send</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUCT SCREENS ============ -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="section-label reveal">Product walkthrough</div>
+    <h2 class="reveal">From <span class="italic">one sentence</span> to a warm inbox.</h2>
+
+    <div class="screens">
+      <!-- Screen 1: ICP Input -->
+      <div class="screen reveal">
+        <div class="screen-bar">
+          <div class="d"></div><div class="d"></div><div class="d"></div>
+          <div class="url">leadsynthai.app / new-campaign</div>
+        </div>
+        <div class="screen-body">
+          <div class="icp-input">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); letter-spacing: 0.06em;">DESCRIBE YOUR IDEAL CUSTOMER</div>
+            <div class="prompt">
+              Series A — Series B B2B SaaS companies in North America, 50–200 employees, with a product-led growth motion, that have recently hired a VP of Marketing<span class="cursor"></span>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); letter-spacing: 0.06em; margin-top: 4px;">PARSED FILTERS</div>
+            <div class="icp-row">
+              <span class="chip accent">stage: A–B</span>
+              <span class="chip accent">industry: B2B SaaS</span>
+              <span class="chip accent">region: NA</span>
+              <span class="chip accent">headcount: 50–200</span>
+              <span class="chip accent">motion: PLG</span>
+              <span class="chip accent">trigger: new VP Marketing &lt; 90d</span>
+            </div>
+            <div style="display:flex; gap:8px; margin-top: 8px;">
+              <div class="chip" style="background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600;">→ Run search</div>
+              <div class="chip">Save as template</div>
+              <div class="chip">Edit filters</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-caption reveal" style="grid-column: 1; margin-top: -16px;">Plain-English ICP gets parsed into structured firmographic filters in 1.4s on average.</div>
+
+      <!-- Screen 2: Verified leads -->
+      <div class="screen reveal">
+        <div class="screen-bar">
+          <div class="d"></div><div class="d"></div><div class="d"></div>
+          <div class="url">leadsynthai.app / campaign / acme-vp-marketing</div>
+        </div>
+        <div class="screen-body">
+          <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div>
+              <div style="font-family: 'Fraunces', sans-serif; font-weight: 600; font-size: 16px;">487 verified leads</div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); margin-top: 4px;">Page 1 of 12 · sorted by fit score</div>
+            </div>
+            <div class="chip accent">94% verified</div>
+          </div>
+
+          <div class="lead-row">
+            <div class="avatar">MR</div>
+            <div>
+              <div class="lead-name">Maya Reinhardt</div>
+              <div class="lead-sub">VP Marketing · Stencil.io</div>
+            </div>
+            <div class="lead-mid lead-sub">112 ppl</div>
+            <div class="lead-mid lead-sub">Series B</div>
+            <div class="lead-score">96</div>
+          </div>
+          <div class="lead-row">
+            <div class="avatar">DK</div>
+            <div>
+              <div class="lead-name">Devon Kapoor</div>
+              <div class="lead-sub">VP Marketing · Plotline</div>
+            </div>
+            <div class="lead-mid lead-sub">78 ppl</div>
+            <div class="lead-mid lead-sub">Series A</div>
+            <div class="lead-score">93</div>
+          </div>
+          <div class="lead-row">
+            <div class="avatar">SL</div>
+            <div>
+              <div class="lead-name">Sasha Lindqvist</div>
+              <div class="lead-sub">Head of Marketing · Tideflow</div>
+            </div>
+            <div class="lead-mid lead-sub">142 ppl</div>
+            <div class="lead-mid lead-sub">Series B</div>
+            <div class="lead-score">91</div>
+          </div>
+          <div class="lead-row">
+            <div class="avatar">JT</div>
+            <div>
+              <div class="lead-name">Jordan Tahan</div>
+              <div class="lead-sub">VP Demand Gen · Cobaltree</div>
+            </div>
+            <div class="lead-mid lead-sub">96 ppl</div>
+            <div class="lead-mid lead-sub">Series A</div>
+            <div class="lead-score warm">78</div>
+          </div>
+          <div class="lead-row">
+            <div class="avatar">AN</div>
+            <div>
+              <div class="lead-name">Aditi Narayan</div>
+              <div class="lead-sub">VP Marketing · Quillbase</div>
+            </div>
+            <div class="lead-mid lead-sub">183 ppl</div>
+            <div class="lead-mid lead-sub">Series B</div>
+            <div class="lead-score">89</div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-caption reveal" style="grid-column: 2; margin-top: -16px;">Two-stage email verification (MX + SMTP) with bounce-cache. 94% deliverability at scale.</div>
+
+      <!-- Screen 3: Outreach draft (full width) -->
+      <div class="screen full reveal">
+        <div class="screen-bar">
+          <div class="d"></div><div class="d"></div><div class="d"></div>
+          <div class="url">leadsynthai.app / draft / maya@stencil.io</div>
+        </div>
+        <div class="screen-body">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            <div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); letter-spacing: 0.06em; margin-bottom: 12px;">CONTEXT GATHERED · 4 SOURCES</div>
+              <div style="display:flex; flex-direction: column; gap: 8px;">
+                <div class="chip" style="align-self: flex-start;">↳ stencil.io/changelog · shipped AI Studio (12d ago)</div>
+                <div class="chip" style="align-self: flex-start;">↳ LinkedIn · Maya joined Aug 2025, ex-Figma</div>
+                <div class="chip" style="align-self: flex-start;">↳ Crunchbase · $24M Series B led by Accel</div>
+                <div class="chip" style="align-self: flex-start;">↳ X post · "PLG funnel is leaking at activation"</div>
+              </div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); letter-spacing: 0.06em; margin: 24px 0 12px;">EVAL SCORE · 5-AXIS</div>
+              <div style="display:flex; gap: 6px; flex-wrap: wrap;">
+                <span class="chip accent">specificity 9.1</span>
+                <span class="chip accent">brevity 8.4</span>
+                <span class="chip accent">relevance 9.6</span>
+                <span class="chip accent">ask clarity 8.8</span>
+                <span class="chip accent">tone 9.0</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); letter-spacing: 0.06em; margin-bottom: 12px;">FIRST TOUCH · DRAFT</div>
+              <div class="msg">
+                <div class="meta">TO: maya@stencil.io · SUBJ: AI Studio activation</div>
+                Maya — saw <span class="var">{{ai_studio_post}}</span> last week. Curious how you're thinking about the activation drop you mentioned on X — most PLG teams I talk to are seeing the same break at the same step, and the usual instrument-everything playbook gets noisy fast.<br/><br/>
+                We've been building a workflow that surfaces the specific friction reason per cohort (not just where they fall off). 20-min look-see if useful? No deck, just a screen-share of your funnel.<br/><br/>
+                — <span class="var">{{sender_first}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-caption reveal" style="margin-top: -16px;">Per-lead RAG over public web context. Every draft scored on 5 axes before it ships to the queue.</div>
+
+      <!-- Screen 4: Analytics (full width) -->
+      <div class="screen full reveal">
+        <div class="screen-bar">
+          <div class="d"></div><div class="d"></div><div class="d"></div>
+          <div class="url">leadsynthai.app / analytics</div>
+        </div>
+        <div class="screen-body">
+          <div class="stat-strip">
+            <div class="pill accent"><div class="n">12,408</div><div class="l">LEADS · 30D</div></div>
+            <div class="pill"><div class="n">94.2%</div><div class="l">VERIFIED</div></div>
+            <div class="pill"><div class="n">23.6%</div><div class="l">OPEN RATE</div></div>
+            <div class="pill"><div class="n">8.1%</div><div class="l">REPLY RATE</div></div>
+            <div class="pill accent"><div class="n">2,193</div><div class="l">MEETINGS</div></div>
+          </div>
+          <div class="big-chart">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Reply rate · last 12 weeks</div>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); margin-top: 4px;">vs. baseline industry (1.9%)</div>
+              </div>
+              <div class="chart-trend">▲ +4.2× baseline</div>
+            </div>
+            <svg viewBox="0 0 600 160" preserveAspectRatio="none" style="height: 180px;">
+              <defs>
+                <linearGradient id="gb" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#D4FF3F" stop-opacity="0.35"/>
+                  <stop offset="1" stop-color="#D4FF3F" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- gridlines -->
+              <line x1="0" y1="40" x2="600" y2="40" stroke="rgba(255,255,255,0.04)"/>
+              <line x1="0" y1="80" x2="600" y2="80" stroke="rgba(255,255,255,0.04)"/>
+              <line x1="0" y1="120" x2="600" y2="120" stroke="rgba(255,255,255,0.04)"/>
+              <!-- baseline -->
+              <line x1="0" y1="135" x2="600" y2="135" stroke="rgba(255,255,255,0.15)" stroke-dasharray="3,4"/>
+              <text x="6" y="131" font-family="JetBrains Mono" font-size="9" fill="#65625C">1.9% baseline</text>
+              <!-- area -->
+              <path d="M0,128 L50,118 L100,122 L150,98 L200,104 L250,82 L300,86 L350,62 L400,68 L450,42 L500,46 L550,28 L600,32 L600,160 L0,160 Z" fill="url(#gb)"/>
+              <!-- line -->
+              <path d="M0,128 L50,118 L100,122 L150,98 L200,104 L250,82 L300,86 L350,62 L400,68 L450,42 L500,46 L550,28 L600,32" fill="none" stroke="#D4FF3F" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+              <!-- dot at last point -->
+              <circle cx="600" cy="32" r="4" fill="#D4FF3F"/>
+              <circle cx="600" cy="32" r="8" fill="#D4FF3F" opacity="0.2"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="screen-caption reveal" style="margin-top: -16px;">Operator analytics — what's working, what's bouncing, where the funnel needs love.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TECH STACK ============ -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="twocol">
+      <div class="left reveal">
+        <div class="section-label">Stack</div>
+        <h2>Boring where it matters. <span class="italic">Sharp where it counts.</span></h2>
+        <p>Every choice picked so the founder can fire us and run this without missing a beat.</p>
+      </div>
+      <div class="right reveal">
+        <p>The hard rule on stack: every tool had to be something a future hire could pattern-match in a week. We chose dependencies a 2026 backend engineer has seen ten times — not the shiniest thing on Hacker News.</p>
+      </div>
+    </div>
+
+    <div class="stack reveal">
+      <div class="stack-group">
+        <h4>// Application</h4>
+        <div class="stack-items">
+          <div class="stack-item"><span class="name">Next.js 15</span><span class="why">app router · RSC · server actions</span></div>
+          <div class="stack-item"><span class="name">TypeScript</span><span class="why">strict · end-to-end</span></div>
+          <div class="stack-item"><span class="name">Tailwind + shadcn</span><span class="why">design-system handoff</span></div>
+          <div class="stack-item"><span class="name">tRPC</span><span class="why">type-safe API surface</span></div>
+          <div class="stack-item"><span class="name">Tanstack Query</span><span class="why">cache + optimistic UI</span></div>
+        </div>
+      </div>
+      <div class="stack-group">
+        <h4>// Data &amp; Infra</h4>
+        <div class="stack-items">
+          <div class="stack-item"><span class="name">Postgres (Neon)</span><span class="why">source of truth · branching</span></div>
+          <div class="stack-item"><span class="name">pgvector</span><span class="why">embeddings — no separate DB</span></div>
+          <div class="stack-item"><span class="name">Inngest</span><span class="why">durable workflows · retries</span></div>
+          <div class="stack-item"><span class="name">Upstash Redis</span><span class="why">bounce + verify cache</span></div>
+          <div class="stack-item"><span class="name">Vercel</span><span class="why">edge + cron</span></div>
+        </div>
+      </div>
+      <div class="stack-group">
+        <h4>// AI</h4>
+        <div class="stack-items">
+          <div class="stack-item"><span class="name">Claude 4 Sonnet</span><span class="why">draft writing · long context</span></div>
+          <div class="stack-item"><span class="name">GPT-4o</span><span class="why">ICP parsing · structured out</span></div>
+          <div class="stack-item"><span class="name">OpenAI embeddings</span><span class="why">3-small · cost-tuned</span></div>
+          <div class="stack-item"><span class="name">Braintrust</span><span class="why">eval harness + observability</span></div>
+          <div class="stack-item"><span class="name">Vercel AI SDK</span><span class="why">streaming UI patterns</span></div>
+        </div>
+      </div>
+      <div class="stack-group">
+        <h4>// Ops</h4>
+        <div class="stack-items">
+          <div class="stack-item"><span class="name">Stripe</span><span class="why">subscriptions + usage</span></div>
+          <div class="stack-item"><span class="name">Clerk</span><span class="why">auth · org-mode</span></div>
+          <div class="stack-item"><span class="name">PostHog</span><span class="why">product analytics + flags</span></div>
+          <div class="stack-item"><span class="name">Sentry</span><span class="why">error + perf</span></div>
+          <div class="stack-item"><span class="name">Linear</span><span class="why">scope + sprint tracking</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TIMELINE ============ -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="twocol">
+      <div class="left reveal">
+        <div class="section-label">Timeline</div>
+        <h2>38 days. <span class="italic">Day by day.</span></h2>
+        <p>From the Tuesday call to the demo-day launch — what actually happened.</p>
+      </div>
+      <div class="right reveal">
+        <div class="timeline">
+          <div class="tl-item done">
+            <div class="tl-week">Week 0 · Days 1–3</div>
+            <div class="tl-title">Kickoff &amp; technical spike</div>
+            <div class="tl-desc">Scope-lock workshop. Data-source procurement. First end-to-end smoke test of the verify cascade against 1,000 real emails. Found the deliverability ceiling on day three.</div>
+          </div>
+          <div class="tl-item done">
+            <div class="tl-week">Week 1 · Days 4–10</div>
+            <div class="tl-title">Spec, flows, eval set</div>
+            <div class="tl-desc">Locked the v1 spec. Built 200-row eval set for the drafter. First Figma flows for ICP → search → review → send.</div>
+          </div>
+          <div class="tl-item done">
+            <div class="tl-week">Weeks 2–3 · Days 11–21</div>
+            <div class="tl-title">Core pipeline live</div>
+            <div class="tl-desc">ICP parser, query planner, verify cascade, drafter — all wired through Inngest. Internal dogfooding on day 18. 12-founder private beta opens day 21.</div>
+          </div>
+          <div class="tl-item done">
+            <div class="tl-week">Week 4 · Days 22–28</div>
+            <div class="tl-title">Beta feedback → eval-driven prompt tuning</div>
+            <div class="tl-desc">Pulled 380 real drafts from beta into the eval harness. Tightened the brevity + specificity axes. Reply rate jumped 2.3× → 4.0× across the next batch.</div>
+          </div>
+          <div class="tl-item done">
+            <div class="tl-week">Week 5 · Days 29–35</div>
+            <div class="tl-title">Billing, polish, abuse rails</div>
+            <div class="tl-desc">Stripe usage billing. Rate-limits. Abuse + spam detection. Analytics dashboard. Settings, team mode, exports. End-of-week feature freeze.</div>
+          </div>
+          <div class="tl-item done">
+            <div class="tl-week">Week 6 · Days 36–38</div>
+            <div class="tl-title">Public launch · investor demo</div>
+            <div class="tl-desc">Marketing site, onboarding, docs. Demo at day 38. Public sign-ups open the next morning. 152K leads generated in the first 30 days post-launch.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIAL ============ -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="testimonial reveal">
+      <div class="quote-mark">"</div>
+      <blockquote>
+        I've worked with three agencies before. None of them shipped. 0x1 shipped a production product, with paying users, faster than the others built me a Figma file. I'm hiring them again for the next thing.
+      </blockquote>
+      <div class="author">
+        <div class="author-avatar">N.</div>
+        <div class="author-info">
+          <div class="name">Founder · LeadSynth AI</div>
+          <div class="role">ex-Head of Growth · 2× venture-backed SaaS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OUTCOMES ============ -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="section-label reveal">Outcomes</div>
+    <h2 class="reveal">What it did <span class="italic">for the business.</span></h2>
+
+    <div class="outcomes reveal">
+      <div class="outcome">
+        <div class="outcome-num">152K+</div>
+        <div>
+          <h4>Leads generated, month one</h4>
+          <p>Verified, enriched, and queued for outreach across the first 90 paying customers — without a single hand-rolled list.</p>
+        </div>
+      </div>
+      <div class="outcome">
+        <div class="outcome-num">4.2×</div>
+        <div>
+          <h4>Reply-rate lift vs. baseline</h4>
+          <p>Industry-baseline cold-email reply rate sits at 1.9%. LeadSynth-generated first-touches landed at 8.1% — driven by per-lead RAG and the eval-gated drafter.</p>
+        </div>
+      </div>
+      <div class="outcome">
+        <div class="outcome-num">$0 → $42K MRR</div>
+        <div>
+          <h4>From zero to ramen-profitable in 9 weeks</h4>
+          <p>Self-serve sign-up, three-tier pricing, usage-metered billing. The product paid for the build inside the first quarter.</p>
+        </div>
+      </div>
+      <div class="outcome">
+        <div class="outcome-num">2 hires</div>
+        <div>
+          <h4>Clean enough to hand off</h4>
+          <p>The founder hired a full-time eng and a growth lead off the back of the demo. Both shipped in their first week against the repo and docs we left behind.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="final-cta">
+  <div class="container">
+    <div class="final-cta-inner reveal">
+      <h2>You have an idea.<br/>We have <span class="italic">four weeks.</span></h2>
+      <p>If your project looks anything like this one — a real product, a real launch, a real deadline — let's talk before you hire an SDR.</p>
+      <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+        Book a call
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="foot-inner">
+      <div>© 2026 0x1.live · case study 001</div>
+      <div style="display:flex; gap: 20px;">
+        <a href="../index.html">All work</a>
+        <a href="../index.html#services">Services</a>
+        <a href="../index.html#pricing">Pricing</a>
+        <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener">Book a call</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>0x1 — MVPs, AI Products & Full-Stack Apps for Founders</title>
+<meta name="description" content="0x1 is a senior product studio. We design, build and ship AI-powered MVPs and full-stack apps for founders in weeks, not quarters." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* surfaces — warm near-black */
+    --ink:        #0B0A0C;
+    --ink-2:      #100F12;
+    --ink-3:      #16151A;
+    --ink-raise:  #1B1A20;
+
+    /* hairlines — warm-tinted so they read as drafting lines */
+    --line:       rgba(236,231,221,0.09);
+    --line-2:     rgba(236,231,221,0.16);
+    --line-3:     rgba(236,231,221,0.28);
+
+    /* ink */
+    --bone:       #ECE7DD;
+    --bone-dim:   #9D9A93;
+    --bone-faint: #65625C;
+
+    /* signal */
+    --lime:       #D4FF3F;
+    --lime-deep:  #A6CC2E;
+    --lime-soft:  rgba(212,255,63,0.12);
+    --flare:      #FF5A36;
+
+    --maxw: 1280px;
+    --pad: clamp(20px, 4.5vw, 64px);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+  body {
+    background: var(--ink);
+    color: var(--bone);
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ---- global blueprint field + grain ---- */
+  body::before {                       /* faint plotted grid across whole page */
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 96px 96px;
+    mask-image: linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent);
+    opacity: 0.5;
+  }
+  body::after {                        /* warm grain */
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 9999;
+    opacity: 0.05; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.93  0 0 0 0 0.91  0 0 0 0 0.86  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  ::selection { background: var(--lime); color: #000; }
+
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  svg { display: block; }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .serif { font-family: 'Fraunces', Georgia, serif; }
+
+  /* ---------- layout ---------- */
+  .container {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 var(--pad);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* a reusable framed block with drafting crosshairs at the corners */
+  .frame { position: relative; }
+  .frame::before, .frame::after {
+    content: ''; position: absolute; width: 9px; height: 9px;
+    border: 1px solid var(--line-3); pointer-events: none;
+  }
+  .frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .frame::after  { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+
+  /* mono kicker shared by section heads */
+  .kicker {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 22px;
+  }
+  .kicker::before {
+    content: ''; width: 22px; height: 1px; background: var(--lime);
+  }
+
+  /* ===================================================================
+     NAV
+  =================================================================== */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    border-bottom: 1px solid transparent;
+    transition: background .35s var(--ease), border-color .35s var(--ease), backdrop-filter .35s var(--ease);
+  }
+  .nav.scrolled {
+    background: rgba(11,10,12,0.72);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 20px; height: 68px;
+  }
+  .logo { display: flex; align-items: center; gap: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+  .logo-mark {
+    width: 30px; height: 30px; border-radius: 3px;
+    background: var(--lime); color: #000;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 13px; letter-spacing: -0.04em;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.4) inset;
+  }
+  .logo .dim { color: var(--bone-faint); }
+  .nav-links { display: flex; align-items: center; gap: 4px; }
+  .nav-link {
+    padding: 8px 13px; font-size: 13.5px; color: var(--bone-dim);
+    font-weight: 500; position: relative; transition: color .2s;
+  }
+  .nav-link:hover { color: var(--bone); }
+  .nav-link::after {
+    content: ''; position: absolute; left: 13px; right: 13px; bottom: 3px;
+    height: 1px; background: var(--lime); transform: scaleX(0); transform-origin: left;
+    transition: transform .35s var(--ease);
+  }
+  .nav-link:hover::after { transform: scaleX(1); }
+
+  .lang-toggle {
+    display: flex; align-items: center; margin-left: 6px;
+    border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  }
+  .lang-toggle button { padding: 6px 9px; color: var(--bone-faint); transition: all .2s; }
+  .lang-toggle button.active { background: var(--bone); color: #000; }
+
+  /* ---- buttons ---- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 11px 18px; font-size: 14px; font-weight: 600;
+    border-radius: 7px; white-space: nowrap;
+    transition: transform .2s var(--ease), background .2s, color .2s, border-color .2s, box-shadow .2s;
+  }
+  .btn svg { transition: transform .25s var(--ease); }
+  .btn:hover svg { transform: translateX(3px); }
+  .btn-primary {
+    background: var(--lime); color: #050505;
+    box-shadow: 0 0 0 1px var(--lime-deep) inset;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--lime) inset, 0 14px 30px -14px rgba(212,255,63,0.7); }
+  .btn-ghost { color: var(--bone); border: 1px solid var(--line-2); }
+  .btn-ghost:hover { border-color: var(--line-3); background: var(--ink-3); }
+  .btn-lg { padding: 15px 24px; font-size: 15px; }
+
+  /* ===================================================================
+     HERO
+  =================================================================== */
+  .hero { position: relative; padding: 156px 0 84px; overflow: hidden; }
+  .hero-crosshair {       /* cursor-follow drafting guides */
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+    transition: opacity .4s;
+  }
+  .hero-crosshair .vx, .hero-crosshair .hz { position: absolute; background: rgba(212,255,63,0.22); }
+  .hero-crosshair .vx { width: 1px; top: 0; bottom: 0; }
+  .hero-crosshair .hz { height: 1px; left: 0; right: 0; }
+  .hero:hover .hero-crosshair { opacity: 1; }
+
+  .hero-watermark {
+    position: absolute; right: -3vw; top: 50%; transform: translateY(-50%);
+    font-family: 'JetBrains Mono', monospace; font-weight: 600;
+    font-size: 34vw; line-height: 1; color: rgba(236,231,221,0.018);
+    z-index: 0; pointer-events: none; letter-spacing: -0.05em; user-select: none;
+  }
+
+  .hero-grid-inner {
+    display: grid; grid-template-columns: 1.42fr 0.85fr; gap: 56px;
+    align-items: center; position: relative; z-index: 2;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 0;
+    border: 1px solid var(--line-2); border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.06em; color: var(--bone-dim); margin-bottom: 34px;
+    overflow: hidden;
+  }
+  .hero-eyebrow .seg { padding: 7px 13px; }
+  .hero-eyebrow .seg + .seg { border-left: 1px solid var(--line-2); }
+  .hero-eyebrow .live { color: var(--lime); display: inline-flex; align-items: center; gap: 8px; }
+  .hero-eyebrow .live .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--lime);
+    box-shadow: 0 0 0 0 rgba(212,255,63,0.6); animation: ping 2s var(--ease) infinite;
+  }
+  @keyframes ping {
+    0% { box-shadow: 0 0 0 0 rgba(212,255,63,0.5); }
+    70%,100% { box-shadow: 0 0 0 7px rgba(212,255,63,0); }
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600; font-size: clamp(46px, 7.2vw, 104px);
+    line-height: 0.97; letter-spacing: -0.025em; margin-bottom: 30px;
+    font-optical-sizing: auto;
+  }
+  .hero h1 em {
+    font-style: italic; font-weight: 500; color: var(--lime);
+    font-variation-settings: "opsz" 110;
+  }
+  .hero h1 .line { display: block; overflow: hidden; }
+  .hero h1 .line > span { display: inline-block; transform: translateY(105%); }
+
+  .hero .sub {
+    font-size: clamp(16px, 1.5vw, 19px); color: var(--bone-dim);
+    max-width: 540px; margin-bottom: 38px; line-height: 1.55;
+  }
+  .hero .sub b { color: var(--bone); font-weight: 600; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  .hero-foot {
+    margin-top: 52px; padding-top: 22px; border-top: 1px solid var(--line);
+    display: flex; gap: 38px; flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--bone-faint);
+  }
+  .hero-foot b { color: var(--bone); font-weight: 600; }
+  .hero-foot span { display: flex; flex-direction: column; gap: 4px; }
+  .hero-foot .lbl { font-size: 10px; letter-spacing: 0.14em; color: var(--bone-faint); text-transform: uppercase; }
+
+  /* ---- hero datasheet panel ---- */
+  .spec {
+    background:
+      linear-gradient(180deg, rgba(236,231,221,0.025), transparent),
+      var(--ink-2);
+    border: 1px solid var(--line-2); border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace; overflow: hidden;
+    box-shadow: 0 40px 80px -50px #000;
+  }
+  .spec-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px; border-bottom: 1px solid var(--line);
+    font-size: 11px; color: var(--bone-dim); letter-spacing: 0.04em;
+  }
+  .spec-head .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-3); }
+  .spec-head .dot.on { background: var(--lime); }
+  .spec-head .clock { margin-left: auto; color: var(--bone-faint); }
+  .spec-row {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 13px 16px; border-bottom: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .spec-row:last-child { border-bottom: 0; }
+  .spec-row .k { color: var(--bone-faint); letter-spacing: 0.06em; }
+  .spec-row .v { color: var(--bone); text-align: right; font-weight: 500; }
+  .spec-row .v.lime { color: var(--lime); }
+  .caret { display: inline-block; width: 7px; height: 13px; background: var(--lime); margin-left: 4px; transform: translateY(2px); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ===================================================================
+     STACK TICKER
+  =================================================================== */
+  .ticker {
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: var(--ink-2); overflow: hidden; position: relative; z-index: 2;
+    display: flex; align-items: stretch;
+  }
+  .ticker-tag {
+    flex-shrink: 0; display: flex; align-items: center; gap: 9px;
+    padding: 0 22px; border-right: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--lime);
+    background: var(--ink-3);
+  }
+  .ticker-tag .sq { width: 7px; height: 7px; background: var(--lime); }
+  .ticker-mask { overflow: hidden; position: relative; flex: 1;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .ticker-track {
+    display: flex; gap: 0; width: max-content; padding: 16px 0;
+    animation: scroll 42s linear infinite;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--bone-dim);
+  }
+  .ticker-track span { padding: 0 28px; display: inline-flex; align-items: center; gap: 28px; }
+  .ticker-track i { color: var(--bone-faint); font-style: normal; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  /* ===================================================================
+     SECTION SCAFFOLD
+  =================================================================== */
+  section { position: relative; z-index: 2; }
+  .section { padding: 116px 0; }
+  .section-head { max-width: 760px; margin-bottom: 60px; }
+  .section-head h2 {
+    font-family: 'Fraunces', Georgia, serif; font-weight: 500;
+    font-size: clamp(32px, 4.4vw, 58px); line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+  .section-head h2 em { font-style: italic; color: var(--bone-dim); }
+  .section-head p { font-size: 17px; color: var(--bone-dim); max-width: 560px; margin-top: 18px; }
+  .section-no {
+    position: absolute; top: -8px; right: var(--pad);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--bone-faint); letter-spacing: 0.1em;
+  }
+
+  /* ===================================================================
+     SERVICES  — indexed spec grid
+  =================================================================== */
+  .svc-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2);
+  }
+  .svc {
+    position: relative; padding: 34px 30px 30px;
+    border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2);
+    min-height: 252px; display: flex; flex-direction: column;
+    background: transparent; transition: background .35s var(--ease);
+    overflow: hidden;
+  }
+  .svc::before {           /* top wipe line on hover */
+    content: ''; position: absolute; top: -1px; left: -1px; right: -1px; height: 2px;
+    background: var(--lime); transform: scaleX(0); transform-origin: left;
+    transition: transform .4s var(--ease);
+  }
+  .svc:hover { background: var(--ink-2); }
+  .svc:hover::before { transform: scaleX(1); }
+  .svc-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 28px; }
+  .svc-no {
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: 30px;
+    color: var(--bone-faint); letter-spacing: -0.02em; transition: color .3s; line-height: 1;
+  }
+  .svc:hover .svc-no { color: var(--lime); }
+  .svc-ico { color: var(--bone-dim); transition: color .3s; }
+  .svc:hover .svc-ico { color: var(--bone); }
+  .svc h3 { font-family: 'Hanken Grotesk', sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 9px; }
+  .svc p { font-size: 14px; color: var(--bone-dim); line-height: 1.55; flex: 1; }
+  .svc-tag {
+    margin-top: 20px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--bone-faint); display: flex; align-items: center; gap: 8px; letter-spacing: 0.02em;
+  }
+  .svc-tag::before { content: '→'; color: var(--lime); }
+
+  /* ===================================================================
+     PROCESS  — 4-step plotted timeline
+  =================================================================== */
+  .proc { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .proc-line { position: absolute; top: 7px; left: 0; right: 0; height: 1px; background: var(--line-2); }
+  .proc-step { position: relative; padding: 30px 26px 0 0; }
+  .proc-node {
+    width: 15px; height: 15px; border-radius: 50%; background: var(--ink);
+    border: 1px solid var(--line-3); position: relative; z-index: 2; margin-bottom: 26px;
+    display: grid; place-items: center;
+  }
+  .proc-node::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--bone-faint); transition: background .3s; }
+  .proc-step:first-child .proc-node { border-color: var(--lime); }
+  .proc-step:first-child .proc-node::after { background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+  .proc-wk { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--lime); letter-spacing: 0.08em; margin-bottom: 12px; }
+  .proc-step h4 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 22px; letter-spacing: -0.01em; margin-bottom: 10px; }
+  .proc-step p { font-size: 13.5px; color: var(--bone-dim); line-height: 1.55; padding-right: 8px; }
+
+  /* ===================================================================
+     PORTFOLIO
+  =================================================================== */
+  .work {
+    border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden;
+    background: var(--ink-2); position: relative;
+  }
+  .work-inner { display: grid; grid-template-columns: 1fr 1.05fr; }
+  .work-info { padding: clamp(34px, 4vw, 56px); border-right: 1px solid var(--line); }
+  .work-badge {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em;
+    color: var(--flare); margin-bottom: 26px;
+  }
+  .work-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--flare); box-shadow: 0 0 0 0 rgba(255,90,54,.6); animation: ping-f 1.8s var(--ease) infinite; }
+  @keyframes ping-f { 0%{box-shadow:0 0 0 0 rgba(255,90,54,.5);} 70%,100%{box-shadow:0 0 0 7px rgba(255,90,54,0);} }
+  .work-info h3 { font-family: 'Fraunces', serif; font-weight: 500; font-size: clamp(30px, 3.6vw, 46px); letter-spacing: -0.02em; margin-bottom: 16px; }
+  .work-info .lead { font-size: 15.5px; color: var(--bone-dim); line-height: 1.6; max-width: 440px; margin-bottom: 34px; }
+  .work-metrics { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); margin-bottom: 34px; }
+  .wm { padding: 20px 0; }
+  .wm + .wm { padding-left: 18px; border-left: 1px solid var(--line); }
+  .wm .n { font-family: 'Fraunces', serif; font-weight: 600; font-size: 32px; color: var(--lime); letter-spacing: -0.02em; line-height: 1; }
+  .wm .l { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--bone-faint); margin-top: 8px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* mock product window */
+  .work-visual { padding: clamp(24px, 3vw, 44px); display: flex; }
+  .window {
+    flex: 1; align-self: center; background: var(--ink); border: 1px solid var(--line-2);
+    border-radius: 11px; overflow: hidden; box-shadow: 0 50px 90px -50px #000;
+  }
+  .win-bar { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 15px; border-bottom: 1px solid var(--line); background: var(--ink-2); }
+  .win-bar .d { width: 9px; height: 9px; border-radius: 50%; background: var(--line-3); }
+  .win-url { margin-left: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--bone-faint); }
+  .win-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .win-row { display: flex; align-items: center; justify-content: space-between; }
+  .win-row .h { font-family: 'Hanken Grotesk', sans-serif; font-weight: 600; font-size: 16px; }
+  .win-row .delta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--lime); }
+  .win-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+  .win-stat { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .win-stat .n { font-family: 'Fraunces', serif; font-weight: 600; font-size: 21px; color: var(--bone); line-height: 1; }
+  .win-stat.hi .n { color: var(--lime); }
+  .win-stat .l { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--bone-faint); margin-top: 6px; letter-spacing: 0.06em; }
+  .win-chart { border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-height: 120px; position: relative; }
+  .win-chart svg { width: 100%; height: 92px; }
+
+  /* second work card + mobile mockup (HerShape) */
+  .work + .work { margin-top: 20px; }
+  @media (min-width: 1021px) {
+    .work.flip .work-visual { order: 0; }
+    .work.flip .work-info { order: 1; border-right: 0; border-left: 1px solid var(--line); }
+  }
+  .hs-phone {
+    width: 216px; align-self: center; position: relative; background: #050505;
+    border-radius: 30px; padding: 6px; border: 1px solid var(--line-2);
+    box-shadow: 0 40px 80px -45px #000;
+  }
+  .hs-phone::before {
+    content: ''; position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 74px; height: 16px; background: #050505; border-radius: 0 0 11px 11px; z-index: 3;
+  }
+  .hs-screen {
+    border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #18121A, #0E0C10);
+    padding: 20px 15px 14px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .hs-greet { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #FF8FA8; }
+  .hs-h { font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
+  .hs-card { background: linear-gradient(135deg, rgba(244,84,123,0.22), rgba(244,84,123,0.05)); border: 1px solid rgba(244,84,123,0.3); border-radius: 13px; padding: 11px; }
+  .hs-card .t { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #FF8FA8; margin-bottom: 5px; }
+  .hs-card .n { font-family: 'Fraunces', serif; font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+  .hs-card .m { font-size: 11px; color: var(--bone-dim); margin-top: 3px; }
+  .hs-row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 9px; background: rgba(236,231,221,0.03); border: 1px solid var(--line); font-size: 11px; }
+  .hs-row .d { width: 6px; height: 6px; border-radius: 2px; background: #F4547B; flex-shrink: 0; }
+  .hs-row .r { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--bone-faint); }
+  .hs-tab { margin-top: 4px; display: flex; justify-content: space-around; padding-top: 10px; border-top: 1px solid var(--line); }
+  .hs-tab i { width: 16px; height: 5px; border-radius: 3px; background: var(--bone-faint); opacity: 0.4; }
+  .hs-tab i.on { background: #F4547B; opacity: 1; }
+
+  /* ===================================================================
+     PRICING
+  =================================================================== */
+  .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .price {
+    position: relative; background: var(--ink-2); border: 1px solid var(--line-2);
+    border-radius: 14px; padding: 32px 30px; display: flex; flex-direction: column;
+    transition: transform .3s var(--ease), border-color .3s;
+  }
+  .price:hover { transform: translateY(-3px); border-color: var(--line-3); }
+  .price.featured { border-color: var(--lime); background: linear-gradient(180deg, var(--lime-soft), transparent 40%), var(--ink-2); }
+  .price-flag {
+    position: absolute; top: 0; right: 26px; transform: translateY(-50%);
+    background: var(--lime); color: #000; font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em; padding: 5px 11px; border-radius: 4px;
+  }
+  .price-code { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--bone-faint); letter-spacing: 0.08em; margin-bottom: 16px; }
+  .price h3 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 25px; letter-spacing: -0.01em; margin-bottom: 8px; }
+  .price .desc { font-size: 13.5px; color: var(--bone-dim); margin-bottom: 26px; min-height: 40px; line-height: 1.5; }
+  .price .amount { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+  .price .amount .cur { font-family: 'JetBrains Mono', monospace; font-size: 17px; color: var(--bone-dim); }
+  .price .amount .num { font-family: 'Fraunces', serif; font-weight: 600; font-size: 46px; letter-spacing: -0.03em; line-height: 1; }
+  .price .scope { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--bone-faint); margin-bottom: 26px; }
+  .price ul { list-style: none; flex: 1; margin-bottom: 28px; }
+  .price li { display: flex; gap: 11px; padding: 10px 0; font-size: 13.5px; color: var(--bone); border-top: 1px solid var(--line); align-items: flex-start; }
+  .price li:first-child { border-top: 0; }
+  .price li svg { flex-shrink: 0; margin-top: 3px; color: var(--lime); }
+  .price .btn { width: 100%; justify-content: center; }
+
+  /* ===================================================================
+     FAQ
+  =================================================================== */
+  .faq { border-top: 1px solid var(--line-2); }
+  .faq-item { border-bottom: 1px solid var(--line-2); }
+  .faq-q {
+    width: 100%; text-align: left; padding: 28px 0; display: flex;
+    align-items: center; justify-content: space-between; gap: 28px;
+    font-family: 'Fraunces', serif; font-weight: 500; font-size: clamp(18px, 1.7vw, 23px);
+    letter-spacing: -0.01em; transition: color .25s;
+  }
+  .faq-q:hover { color: var(--lime); }
+  .faq-idx { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--bone-faint); margin-right: auto; padding-left: 0; flex-shrink: 0; width: 48px; }
+  .faq-icon {
+    width: 30px; height: 30px; flex-shrink: 0; border: 1px solid var(--line-2);
+    border-radius: 50%; display: grid; place-items: center; color: var(--bone-dim);
+    transition: all .35s var(--ease);
+  }
+  .faq-item.open .faq-icon { background: var(--lime); border-color: var(--lime); color: #000; transform: rotate(135deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height .45s var(--ease); }
+  .faq-a-inner { padding: 0 0 30px 48px; color: var(--bone-dim); font-size: 15px; line-height: 1.7; max-width: 720px; }
+
+  /* ===================================================================
+     FINAL CTA
+  =================================================================== */
+  .cta {
+    position: relative; border: 1px solid var(--line-2); border-radius: 22px;
+    padding: clamp(52px, 9vw, 104px) var(--pad); text-align: center; overflow: hidden;
+    background: var(--ink-2);
+  }
+  .cta::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, #000, transparent 75%);
+  }
+  .cta-glow { position: absolute; left: 50%; bottom: -40%; width: 720px; height: 720px; transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(212,255,63,0.14), transparent 62%); pointer-events: none; filter: blur(20px); }
+  .cta h2 { position: relative; font-family: 'Fraunces', serif; font-weight: 500; font-size: clamp(36px, 6vw, 76px); line-height: 1.0; letter-spacing: -0.025em; margin-bottom: 22px; }
+  .cta h2 em { font-style: italic; color: var(--lime); }
+  .cta p { position: relative; font-size: 17px; color: var(--bone-dim); max-width: 500px; margin: 0 auto 36px; }
+  .cta .btn { position: relative; }
+  .cta-meta { position: relative; margin-top: 26px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--bone-faint); }
+
+  /* ===================================================================
+     FOOTER
+  =================================================================== */
+  footer { border-top: 1px solid var(--line); padding: 72px 0 0; position: relative; z-index: 2; }
+  .foot-top { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 44px; margin-bottom: 60px; }
+  .foot-brand .logo { margin-bottom: 18px; }
+  .foot-brand p { color: var(--bone-dim); font-size: 14px; max-width: 300px; line-height: 1.6; }
+  .foot-col h5 { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--bone-faint); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 18px; font-weight: 500; }
+  .foot-col ul { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+  .foot-col a { color: var(--bone-dim); font-size: 14px; transition: color .2s; }
+  .foot-col a:hover { color: var(--lime); }
+  .foot-bottom { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; border-top: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--bone-faint); flex-wrap: wrap; gap: 14px; }
+  .socials { display: flex; gap: 9px; }
+  .socials a { width: 36px; height: 36px; border-radius: 7px; border: 1px solid var(--line-2); display: grid; place-items: center; color: var(--bone-dim); transition: all .2s; }
+  .socials a:hover { color: var(--lime); border-color: var(--line-3); background: var(--ink-3); }
+
+  /* giant wordmark strip */
+  .foot-mark {
+    font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: -0.03em;
+    font-size: clamp(72px, 20vw, 300px); line-height: 0.8; color: transparent;
+    -webkit-text-stroke: 1px var(--line-2); padding: 30px 0 14px; overflow: hidden; white-space: nowrap;
+    user-select: none;
+  }
+
+  /* ===================================================================
+     REVEAL
+  =================================================================== */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition-duration: .01ms !important; }
+    .hero h1 .line > span { transform: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+
+  /* ===================================================================
+     RESPONSIVE
+  =================================================================== */
+  @media (max-width: 1020px) {
+    .hero-grid-inner { grid-template-columns: 1fr; gap: 44px; }
+    .spec { max-width: 460px; }
+    .work-inner { grid-template-columns: 1fr; }
+    .work-info { border-right: 0; border-bottom: 1px solid var(--line); }
+    .svc-grid { grid-template-columns: repeat(2, 1fr); }
+    .price-grid { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
+    .proc { grid-template-columns: repeat(2, 1fr); row-gap: 36px; }
+    .proc-line { display: none; }
+    .foot-top { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 620px) {
+    :root { --pad: 22px; }
+    .nav-inner { height: 60px; }
+    .nav-links .nav-link:not([data-keep]) { display: none; }
+    .lang-toggle { display: none; }
+    .hero { padding: 124px 0 64px; }
+    .section { padding: 78px 0; }
+    .svc-grid { grid-template-columns: 1fr; }
+    .proc { grid-template-columns: 1fr; }
+    .hero-foot { gap: 22px; }
+    .work-metrics { grid-template-columns: 1fr 1fr; }
+    .wm:nth-child(3) { border-left: 0; padding-left: 0; }
+    .foot-top { grid-template-columns: 1fr; gap: 32px; }
+    .foot-bottom { flex-direction: column; align-items: flex-start; }
+    .section-no { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="#top" class="logo" aria-label="0x1 home">
+      <span class="logo-mark">0x</span>
+      <span>0x1<span class="dim">.live</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#services" class="nav-link">Services</a>
+      <a href="#work" class="nav-link">Work</a>
+      <a href="#pricing" class="nav-link">Pricing</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button class="active" data-lang="EN">EN</button>
+        <button data-lang="ES">ES</button>
+      </div>
+      <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-primary" data-keep>
+        Book a call
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero-crosshair" id="crosshair"><span class="vx"></span><span class="hz"></span></div>
+  <div class="hero-watermark" aria-hidden="true">0x1</div>
+  <div class="container">
+    <div class="hero-grid-inner">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="seg live"><span class="dot"></span>2 SLOTS OPEN</span>
+          <span class="seg">Q3 / 2026</span>
+          <span class="seg">SENIOR · NO JUNIORS</span>
+        </div>
+        <h1>
+          <span class="line"><span style="transition-delay:.05s">Ship the MVP</span></span>
+          <span class="line"><span style="transition-delay:.14s">that <em>actually</em></span></span>
+          <span class="line"><span style="transition-delay:.23s">closes the round.</span></span>
+        </h1>
+        <p class="sub">
+          0x1 is a senior product studio for founders who can't wait six months. We design, build and launch AI-powered MVPs and full-stack apps in <b>weeks, not quarters</b>.
+        </p>
+        <div class="hero-cta">
+          <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+            Book a 30-min call
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#services" class="btn btn-ghost btn-lg">See how we build</a>
+        </div>
+        <div class="hero-foot">
+          <span><span class="lbl">Throughput</span><b>2–6 week sprints</b></span>
+          <span><span class="lbl">Ownership</span><b>100% yours · day one</b></span>
+          <span><span class="lbl">Shipped</span><b>152K+ leads in prod</b></span>
+        </div>
+      </div>
+
+      <!-- datasheet panel -->
+      <aside class="spec frame" aria-hidden="true">
+        <div class="spec-head">
+          <span class="dot on"></span><span class="dot on"></span><span class="dot"></span>
+          <span style="margin-left:6px">system.spec</span>
+          <span class="clock" id="clock">--:--:--</span>
+        </div>
+        <div class="spec-row"><span class="k">MODEL</span><span class="v">0x1 / PRODUCT STUDIO</span></div>
+        <div class="spec-row"><span class="k">CLASS</span><span class="v">SENIOR · EX-PRODUCT-LEADS</span></div>
+        <div class="spec-row"><span class="k">OUTPUT</span><span class="v">MVP · AI · FULL-STACK</span></div>
+        <div class="spec-row"><span class="k">CYCLE</span><span class="v">2–6 WEEKS / FIXED SCOPE</span></div>
+        <div class="spec-row"><span class="k">STACK</span><span class="v">NEXT · TS · POSTGRES · AI</span></div>
+        <div class="spec-row"><span class="k">UPTIME</span><span class="v lime" id="uptime">99.98%</span></div>
+        <div class="spec-row"><span class="k">STATUS</span><span class="v lime">ACCEPTING Q3<span class="caret"></span></span></div>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<!-- ============ STACK TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-tag"><span class="sq"></span>STACK</div>
+  <div class="ticker-mask">
+    <div class="ticker-track" id="ticker">
+      <span><i>01</i>NEXT.JS<i>02</i>TYPESCRIPT<i>03</i>ANTHROPIC<i>04</i>OPENAI<i>05</i>SUPABASE<i>06</i>POSTGRES<i>07</i>VERCEL<i>08</i>STRIPE<i>09</i>LANGCHAIN<i>10</i>PINECONE<i>11</i>TAILWIND<i>12</i>REACT</span>
+      <span><i>01</i>NEXT.JS<i>02</i>TYPESCRIPT<i>03</i>ANTHROPIC<i>04</i>OPENAI<i>05</i>SUPABASE<i>06</i>POSTGRES<i>07</i>VERCEL<i>08</i>STRIPE<i>09</i>LANGCHAIN<i>10</i>PINECONE<i>11</i>TAILWIND<i>12</i>REACT</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SERVICES ============ -->
+<section class="section" id="services">
+  <span class="section-no">§ 01 / CAPABILITIES</span>
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">What we do</div>
+      <h2>Six capabilities,<br><em>one senior team.</em></h2>
+      <p>From a napkin sketch to a deployed product with paying users — we own the full delivery loop, end to end.</p>
+    </div>
+
+    <div class="svc-grid reveal">
+      <div class="svc">
+        <div class="svc-top">
+          <span class="svc-no">01</span>
+          <span class="svc-ico"><svg width="22" height="22" viewBox="0 0 20 20" fill="none"><path d="M10 2L3 5.5v9L10 18l7-3.5v-9L10 2z" stroke="currentColor" stroke-width="1.3"/><path d="M3 5.5L10 9m0 0l7-3.5M10 9v9" stroke="currentColor" stroke-width="1.3"/></svg></span>
+        </div>
+        <h3>MVP Development</h3>
+        <p>Production-grade MVPs in 2–4 weeks. We pick the boring stack, ship the magic feature, validate with real users.</p>
+        <div class="svc-tag">2–4 WEEKS · LAUNCH-READY</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top">
+          <span class="svc-no">02</span>
+          <span class="svc-ico"><svg width="22" height="22" viewBox="0 0 20 20" fill="none"><path d="M10 3v3M10 14v3M3 10h3M14 10h3M5.05 5.05l2.12 2.12M12.83 12.83l2.12 2.12M5.05 14.95l2.12-2.12M12.83 7.17l2.12-2.12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.3"/></svg></span>
+        </div>
+        <h3>AI Integration</h3>
+        <p>RAG pipelines, agents, eval harnesses. We embed Claude, GPT and open models into real product workflows — not demos.</p>
+        <div class="svc-tag">ANTHROPIC · OPENAI · OSS</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top">
+          <span class="svc-no">03</span>
+          <span class="svc-ico"><svg width="22" height="22" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3" width="15" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 7h15M6 17h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+        </div>
+        <h3>Full-Stack Apps</h3>
+        <p>Type-safe Next.js + Postgres + edge functions. Auth, billing, queues, dashboards — the unsexy 80% done properly.</p>
+        <div class="svc-tag">NEXT.JS · SUPABASE · STRIPE</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top">
+          <span class="svc-no">04</span>
+          <span class="svc-ico"><svg width="22" height="22" viewBox="0 0 20 20" fill="none"><path d="M3 16l4-4 3 3 7-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="12" r="1.3" fill="currentColor"/><circle cx="10" cy="15" r="1.3" fill="currentColor"/><circle cx="17" cy="8" r="1.3" fill="currentColor"/></svg></span>
+        </div>
+        <h3>UI / UX Design</h3>
+        <p>Interfaces that feel like the product is already at v5. Component systems, motion, dark mode — all production-handoff.</p>
+        <div class="svc-tag">FIGMA → CODE · PIXEL-PERFECT</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top">
+          <span class="svc-no">05</span>
+          <span class="svc-ico"><svg width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.3"/><path d="M10 3a10 10 0 010 14M10 3a10 10 0 000 14M3 10h14" stroke="currentColor" stroke-width="1.3"/></svg></span>
+        </div>
+        <h3>Technical Consulting</h3>
+        <p>Architecture reviews, hiring loops, scaling plays. A senior CTO in your DMs for the months you can't justify one.</p>
+        <div class="svc-tag">FRACTIONAL · ASYNC-FRIENDLY</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top">
+          <span class="svc-no">06</span>
+          <span class="svc-ico"><svg width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+        </div>
+        <h3>SEO &amp; GEO</h3>
+        <p>Ranking in Google and the LLMs. Programmatic SEO, content engines, generative-engine optimization for the AI search era.</p>
+        <div class="svc-tag">SEO + LLM CITATIONS</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="section" id="process" style="padding-top:0;">
+  <span class="section-no">§ 02 / METHOD</span>
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">How we work</div>
+      <h2>Four weeks, <em>fully scoped.</em></h2>
+      <p>No discovery theatre, no endless retainers. We lock the scope in week one and hold the dates.</p>
+    </div>
+    <div class="proc reveal">
+      <div class="proc-line"></div>
+      <div class="proc-step">
+        <div class="proc-node"></div>
+        <div class="proc-wk">WK 01</div>
+        <h4>Define</h4>
+        <p>A focused product-definition sprint. We map the user, the core job-to-be-done, and the one flow that has to be magical. You leave with a spec and a fixed quote.</p>
+      </div>
+      <div class="proc-step">
+        <div class="proc-node"></div>
+        <div class="proc-wk">WK 01–02</div>
+        <h4>Design</h4>
+        <p>A clickable prototype and a component system. We design at v5 fidelity so the build has nothing left to guess about.</p>
+      </div>
+      <div class="proc-step">
+        <div class="proc-node"></div>
+        <div class="proc-wk">WK 02–04</div>
+        <h4>Build</h4>
+        <p>Senior engineers, your GitHub org, daily progress. Type-safe stack, real auth, real payments, real data — shipped to your infra.</p>
+      </div>
+      <div class="proc-step">
+        <div class="proc-node"></div>
+        <div class="proc-wk">WK 04+</div>
+        <h4>Launch</h4>
+        <p>Deployed on the edge, clean repo, architecture walkthrough. Then 2–8 weeks of on-call support while you find product-market fit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PORTFOLIO ============ -->
+<section class="section" id="work">
+  <span class="section-no">§ 03 / SELECTED WORK</span>
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Selected work</div>
+      <h2>Built for founders.<br><em>Shipped at scale.</em></h2>
+    </div>
+
+    <div class="work frame reveal">
+      <div class="work-inner">
+        <div class="work-info">
+          <div class="work-badge"><span class="dot"></span>LIVE · IN PRODUCTION</div>
+          <h3>LeadSynth AI</h3>
+          <p class="lead">An AI sourcing engine that turns a single ICP description into hundreds of verified, enriched leads — with intent signals and personalized outreach drafts in one click.</p>
+          <div class="work-metrics">
+            <div class="wm"><div class="n">152K+</div><div class="l">leads generated</div></div>
+            <div class="wm"><div class="n">38d</div><div class="l">build to launch</div></div>
+            <div class="wm"><div class="n">4.2×</div><div class="l">reply-rate lift</div></div>
+          </div>
+          <a href="case-studies/leadsynth-ai.html" class="btn btn-ghost">
+            Read the case study
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <div class="work-visual">
+          <div class="window" aria-hidden="true">
+            <div class="win-bar">
+              <span class="d"></span><span class="d"></span><span class="d"></span>
+              <span class="win-url">leadsynth.ai / dashboard</span>
+            </div>
+            <div class="win-body">
+              <div class="win-row">
+                <span class="h">Pipeline · this week</span>
+                <span class="delta">▲ +18.4%</span>
+              </div>
+              <div class="win-stats">
+                <div class="win-stat hi"><div class="n">12,408</div><div class="l">NEW LEADS</div></div>
+                <div class="win-stat"><div class="n">94%</div><div class="l">VERIFIED</div></div>
+                <div class="win-stat"><div class="n">2,193</div><div class="l">REPLIES</div></div>
+              </div>
+              <div class="win-chart">
+                <svg viewBox="0 0 280 92" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="ga" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0" stop-color="#D4FF3F" stop-opacity="0.34"/>
+                      <stop offset="1" stop-color="#D4FF3F" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0,70 L20,63 L40,67 L60,50 L80,55 L100,38 L120,44 L140,27 L160,35 L180,20 L200,25 L220,13 L240,20 L260,7 L280,12 L280,92 L0,92 Z" fill="url(#ga)"/>
+                  <path d="M0,70 L20,63 L40,67 L60,50 L80,55 L100,38 L120,44 L140,27 L160,35 L180,20 L200,25 L220,13 L240,20 L260,7 L280,12" fill="none" stroke="#D4FF3F" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HerShape ===== -->
+    <div class="work flip frame reveal">
+      <div class="work-inner">
+        <div class="work-visual">
+          <div class="hs-phone" aria-hidden="true">
+            <div class="hs-screen">
+              <div>
+                <div class="hs-greet">Today · lower body</div>
+                <div class="hs-h">Good morning, Maya</div>
+              </div>
+              <div class="hs-card">
+                <div class="t">AI plan · week 3</div>
+                <div class="n">Glute &amp; hamstring focus</div>
+                <div class="m">6 exercises · ~38 min · home</div>
+              </div>
+              <div class="hs-row"><span class="d"></span>Hip thrust<span class="r">4×10</span></div>
+              <div class="hs-row"><span class="d"></span>Bulgarian split<span class="r">3×12</span></div>
+              <div class="hs-row"><span class="d"></span>RDL<span class="r">3×10</span></div>
+              <div class="hs-tab"><i class="on"></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="work-info">
+          <div class="work-badge"><span class="dot"></span>LIVE ON GOOGLE PLAY</div>
+          <h3>HerShape</h3>
+          <p class="lead">An AI women's-fitness coach that turns goals, equipment and progress into a personalized training and meal plan — then adapts it every week. Built cross-platform with React Native + Expo.</p>
+          <div class="work-metrics">
+            <div class="wm"><div class="n">AI</div><div class="l">adaptive plans</div></div>
+            <div class="wm"><div class="n">RN</div><div class="l">expo · 1 codebase</div></div>
+            <div class="wm"><div class="n">Live</div><div class="l">on google play</div></div>
+          </div>
+          <a href="case-studies/hershape.html" class="btn btn-ghost">
+            Read the case study
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="section" id="pricing">
+  <span class="section-no">§ 04 / ENGAGEMENTS</span>
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Engagements</div>
+      <h2>Pricing that <em>respects your runway.</em></h2>
+      <p>Fixed scope, fixed price, fixed timeline. No hourly billing, no surprise change orders. Pick the lane that fits.</p>
+    </div>
+
+    <div class="price-grid reveal">
+      <div class="price">
+        <div class="price-code">// TIER_01</div>
+        <h3>MVP Development</h3>
+        <p class="desc">Validate the idea. One core flow, real users, fast.</p>
+        <div class="amount"><span class="cur">$</span><span class="num">7.5k</span></div>
+        <div class="scope">starting · 2-week sprint</div>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Discovery + scope lock</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>1 core user flow, fully built</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Auth, payments, basic admin</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Deployed on your stack</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>2 weeks post-launch support</li>
+        </ul>
+        <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-ghost">Book a call</a>
+      </div>
+
+      <div class="price featured">
+        <div class="price-flag">MOST POPULAR</div>
+        <div class="price-code">// TIER_02</div>
+        <h3>AI Product Build</h3>
+        <p class="desc">An AI-native product, ready for paying customers.</p>
+        <div class="amount"><span class="cur">$</span><span class="num">18k</span></div>
+        <div class="scope">starting · 4-week sprint</div>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in MVP, plus —</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Custom RAG / agent pipeline</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Eval harness + observability</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Vector DB + data ingestion</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Streaming UI patterns</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>4 weeks post-launch support</li>
+        </ul>
+        <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-primary">
+          Book a call
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="price">
+        <div class="price-code">// TIER_03</div>
+        <h3>Full Product Build</h3>
+        <p class="desc">End-to-end. Brand, app, infra, growth — the whole stack.</p>
+        <div class="amount"><span class="cur">$</span><span class="num">42k</span></div>
+        <div class="scope">starting · 6–8 week engagement</div>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in AI Build, plus —</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Brand + marketing site</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Full design system</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Programmatic SEO engine</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Analytics + A/B framework</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>8 weeks post-launch retainer</li>
+        </ul>
+        <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-ghost">Book a call</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section" id="faq">
+  <span class="section-no">§ 05 / FAQ</span>
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">FAQ</div>
+      <h2>Questions, <em>answered.</em></h2>
+    </div>
+    <div class="faq reveal">
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-idx">Q.01</span>How fast can you actually ship?
+          <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">A scoped MVP ships in 2–4 weeks from kickoff. AI products take 3–6 weeks depending on data-pipeline complexity. We lock scope in week one and don't move the goalposts — that's why we hit the dates.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-idx">Q.02</span>Who actually does the work?
+          <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">A small, senior team — two engineers and a designer, all ex-product-leads at venture-backed startups. No outsourcing, no juniors, no project managers in the middle. You'll have direct access to whoever is writing the code.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-idx">Q.03</span>Do we own the code and the IP?
+          <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">100%. Code lives in your GitHub org from day one, infrastructure is on your accounts, IP is fully assigned. We hand over a clean repo, a README an intern could follow, and a Loom walking through the architecture.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-idx">Q.04</span>What if I don't know exactly what to build yet?
+          <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Most founders don't. Week one is a focused product-definition sprint — we map the user, the core job-to-be-done and the one workflow that has to be magical. You leave that week with a spec, a clickable prototype, and a fixed quote.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-idx">Q.05</span>What tech stack do you build on?
+          <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Default: Next.js, TypeScript, Postgres (Supabase or Neon), Vercel, Stripe, and Anthropic or OpenAI for AI work. We can adapt to your existing stack if you have one — but we'll push back if the choice will hurt you in six months.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-idx">Q.06</span>What happens after launch?
+          <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Every engagement includes 2–8 weeks of post-launch support — bug fixes, small feature additions, and an on-call channel. After that you can either bring it in-house (we help you hire) or keep us on a monthly retainer.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="cta frame reveal">
+      <div class="cta-glow"></div>
+      <h2>You have an idea.<br>We have <em>four weeks.</em></h2>
+      <p>30-minute intro call. No deck, no pitch. Just a conversation about what you're building and whether we're the right team to ship it with you.</p>
+      <a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+        Book a call
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="cta-meta">hello@0x1.live · replies within 24h</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a href="#top" class="logo">
+          <span class="logo-mark">0x</span>
+          <span>0x1<span class="dim">.live</span></span>
+        </a>
+        <p>A senior product studio building MVPs, AI products and full-stack apps for founders who refuse to wait six months.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Services</h5>
+        <ul>
+          <li><a href="#services">MVP Development</a></li>
+          <li><a href="#services">AI Integration</a></li>
+          <li><a href="#services">Full-Stack Apps</a></li>
+          <li><a href="#services">UI / UX Design</a></li>
+          <li><a href="#services">Consulting</a></li>
+          <li><a href="#services">SEO &amp; GEO</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Studio</h5>
+        <ul>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#process">Process</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="mailto:hello@0x1.live">hello@0x1.live</a></li>
+          <li><a href="https://calendar.app.google/iG5qYkZaPzdqXAxb6" target="_blank" rel="noopener">Book a call →</a></li>
+        </ul>
+        <div class="socials" style="margin-top:18px;">
+          <a href="#" aria-label="X / Twitter"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1.5 1.5l4.6 6.1L1.8 12.5h1.5l3.5-3.8 2.9 3.8h2.8L7.7 6 12 1.5h-1.5L7.1 5l-2.6-3.5H1.5zM3.4 2.6h1.2l5.9 8h-1.2l-5.9-8z" fill="currentColor"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5h2v7H2V5zM3 2.2c.7 0 1.2.5 1.2 1.2S3.7 4.5 3 4.5s-1.2-.5-1.2-1.2S2.3 2.2 3 2.2zM5.5 5h1.9v.95h.03c.27-.5.92-1.05 1.9-1.05 2.03 0 2.4 1.3 2.4 3V12h-2V8.2c0-.9-.02-2-1.2-2-1.2 0-1.4.95-1.4 1.9V12h-2V5z" fill="currentColor"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-mark" aria-hidden="true">0x1.live</div>
+    <div class="foot-bottom">
+      <div>© 2026 0x1.live — all rights reserved</div>
+      <div>BUILT IN &lt;30 DAYS · DEPLOYED ON THE EDGE</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---- nav scroll state ----
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---- hero headline reveal on load ----
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.hero h1 .line > span').forEach(s => {
+      s.style.transition = 'transform 0.9s cubic-bezier(0.22,1,0.36,1)';
+      s.style.transform = 'translateY(0)';
+    });
+  });
+
+  // ---- live clock in spec panel ----
+  const clock = document.getElementById('clock');
+  const pad = n => String(n).padStart(2, '0');
+  const tick = () => {
+    const d = new Date();
+    if (clock) clock.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  };
+  tick(); setInterval(tick, 1000);
+
+  // ---- subtle live uptime flicker ----
+  const uptime = document.getElementById('uptime');
+  if (uptime) setInterval(() => {
+    const v = (99.9 + Math.random() * 0.09).toFixed(2);
+    uptime.textContent = v + '%';
+  }, 3200);
+
+  // ---- hero crosshair follows cursor ----
+  const hero = document.getElementById('top');
+  const ch = document.getElementById('crosshair');
+  if (hero && ch && window.matchMedia('(pointer:fine)').matches) {
+    const vx = ch.querySelector('.vx'), hz = ch.querySelector('.hz');
+    let raf = null;
+    hero.addEventListener('mousemove', e => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        const r = hero.getBoundingClientRect();
+        vx.style.left = (e.clientX - r.left) + 'px';
+        hz.style.top  = (e.clientY - r.top) + 'px';
+        raf = null;
+      });
+    });
+  }
+
+  // ---- language toggle (visual only) ----
+  document.querySelectorAll('.lang-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // ---- FAQ accordion ----
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => {
+        if (i !== item) { i.classList.remove('open'); i.querySelector('.faq-a').style.maxHeight = '0px'; }
+      });
+      const a = item.querySelector('.faq-a');
+      if (isOpen) { item.classList.remove('open'); a.style.maxHeight = '0px'; }
+      else { item.classList.add('open'); a.style.maxHeight = a.scrollHeight + 'px'; }
+    });
+  });
+
+  // ---- reveal on scroll ----
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
